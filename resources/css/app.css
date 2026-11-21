@@ -1,0 +1,25 @@
+@import 'tailwindcss';
+
+@source '../views/**/*.blade.php';
+@source '../js/**/*.{vue,ts,js}';
+
+@theme {
+    --font-serif: 'Playfair Display', Georgia, serif;
+    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    
+    --color-artisan-cream: #FDF8F3;
+    --color-artisan-card: #FFFFFF;
+    --color-artisan-primary: #C06030;
+    --color-artisan-primary-hover: #A74E24;
+    --color-artisan-brown: #5C3317;
+    --color-artisan-amber: #E8A020;
+    --color-artisan-text: #2C2420;
+    --color-artisan-muted: #7A6F68;
+    --color-artisan-border: #EADBCE;
+}
+
+body {
+    font-family: var(--font-sans);
+    background-color: var(--color-artisan-cream);
+    color: var(--color-artisan-text);
+}
