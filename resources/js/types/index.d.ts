@@ -132,6 +132,26 @@ export type OrderStatus =
 
 export type PaymentStatus = 'belum_dibayar' | 'dp_sebagian' | 'lunas' | 'refund';
 
+export type PaymentType = 'lunas' | 'dp' | 'pelunasan' | 'refund';
+export type PaymentMethod = 'tunai' | 'transfer' | 'qris' | 'lainnya';
+
+export interface Payment {
+    id: number;
+    order_id: number;
+    user_id: number;
+    payment_type: PaymentType;
+    payment_method: PaymentMethod;
+    amount: string | number;
+    payment_date: string;
+    notes: string | null;
+    created_at: string;
+    user?: {
+        id: number;
+        name: string;
+    } | null;
+    order?: Order;
+}
+
 export interface Order {
     id: number;
     order_number: string;
@@ -154,6 +174,7 @@ export interface Order {
     items?: OrderItem[];
     items_count?: number;
     delivery?: Delivery | null;
+    payments?: Payment[];
     status_histories?: OrderStatusHistory[];
 }
 
@@ -178,4 +199,10 @@ export interface PageProps {
         error?: string;
     };
     [key: string]: unknown;
+}
+
+declare module '@inertiajs/core' {
+    export interface InertiaConfig {
+        sharedPageProps: PageProps;
+    }
 }
