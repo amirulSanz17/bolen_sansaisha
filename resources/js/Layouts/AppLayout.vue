@@ -1,21 +1,18 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, onMounted, onUnmounted } from 'vue';
 import { Link, usePage, router } from '@inertiajs/vue3';
-import { 
-    LayoutDashboard, 
-    Users, 
-    ShoppingBag, 
-    Calendar, 
-    Package, 
-    BarChart3, 
-    Receipt, 
-    LogOut, 
-    Menu, 
-    X, 
-    ShieldCheck, 
+import {
+    LayoutDashboard,
+    Users,
+    Package,
+    Tag,
+    LogOut,
+    Menu,
+    X,
+    ShieldCheck,
     UserCheck,
     CheckCircle2,
-    AlertCircle
+    AlertCircle,
 } from 'lucide-vue-next';
 import type { PageProps } from '@/types';
 
@@ -31,72 +28,89 @@ const mobileMenuOpen = ref(false);
 const handleLogout = () => {
     router.post('/logout');
 };
+
+const handleKeydown = (event: KeyboardEvent) => {
+    if (event.key === 'Escape' && mobileMenuOpen.value) {
+        mobileMenuOpen.value = false;
+    }
+};
+
+onMounted(() => {
+    window.addEventListener('keydown', handleKeydown);
+});
+
+onUnmounted(() => {
+    window.removeEventListener('keydown', handleKeydown);
+});
 </script>
 
 <template>
     <div class="min-h-screen bg-[#FDF8F3] text-[#2C2420] flex flex-col lg:flex-row">
         <!-- Mobile Header Bar -->
-        <header class="lg:hidden bg-white border-b border-[#EADBCE] px-4 py-3 flex items-center justify-between sticky top-0 z-30">
+        <header class="lg:hidden bg-white border-b border-[#EADBCE] px-4 py-2.5 flex items-center justify-between sticky top-0 z-30">
             <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-lg bg-[#C06030] text-white font-bold flex items-center justify-center text-sm shadow-xs">
+                <div class="w-9 h-9 rounded-lg bg-[#B35425] text-white font-bold flex items-center justify-center text-sm shadow-xs">
                     BS
                 </div>
                 <div>
                     <span class="font-serif font-bold text-sm text-[#5C3317] block leading-tight">Bolen Sansaisha</span>
-                    <span class="text-[10px] text-[#7A6F68] font-medium block">Sistem Manajemen</span>
+                    <span class="text-[11px] text-[#7A6F68] font-medium block">Sistem Manajemen</span>
                 </div>
             </div>
 
             <button
                 type="button"
                 @click="mobileMenuOpen = !mobileMenuOpen"
-                class="p-2 rounded-md text-[#7A6F68] hover:text-[#5C3317] hover:bg-[#FDF8F3] border border-[#EADBCE] focus:outline-none focus:ring-2 focus:ring-[#C06030]"
+                :aria-expanded="mobileMenuOpen"
+                class="min-h-[44px] min-w-[44px] px-3 rounded-md text-[#5C3317] hover:bg-[#FDF8F3] border border-[#EADBCE] inline-flex items-center gap-1.5 text-xs font-semibold"
                 aria-label="Buka menu navigasi"
             >
-                <Menu v-if="!mobileMenuOpen" class="w-5 h-5" />
-                <X v-else class="w-5 h-5" />
+                <Menu v-if="!mobileMenuOpen" class="w-5 h-5" aria-hidden="true" />
+                <X v-else class="w-5 h-5" aria-hidden="true" />
+                <span>Menu</span>
             </button>
         </header>
 
         <!-- Sidebar Navigation -->
-        <aside 
+        <aside
             :class="[
                 'fixed inset-y-0 left-0 z-40 w-64 bg-white border-r border-[#EADBCE] flex flex-col justify-between transition-transform duration-200 ease-in-out lg:static lg:translate-x-0',
                 mobileMenuOpen ? 'translate-x-0 shadow-xl' : '-translate-x-full'
             ]"
+            aria-label="Navigasi utama"
         >
             <div>
                 <!-- Brand Header -->
                 <div class="p-5 border-b border-[#EADBCE] hidden lg:flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-lg bg-[#C06030] text-white font-bold flex items-center justify-center text-base shadow-sm">
+                    <div class="w-10 h-10 rounded-lg bg-[#B35425] text-white font-bold flex items-center justify-center text-base shadow-sm">
                         BS
                     </div>
                     <div>
-                        <h1 class="font-serif font-bold text-base text-[#5C3317] leading-tight">Bolen Sansaisha</h1>
+                        <p class="font-serif font-bold text-base text-[#5C3317] leading-tight">Bolen Sansaisha</p>
                         <p class="text-xs text-[#7A6F68] font-medium">Sistem Manajemen Usaha</p>
                     </div>
                 </div>
 
                 <!-- User Profile Summary in Sidebar -->
-                <div class="p-4 mx-3 my-3 rounded-lg bg-[#FDF8F3] border border-[#EADBCE]">
+                <div class="p-3.5 mx-3 my-3 rounded-lg bg-[#FDF8F3] border border-[#EADBCE]">
                     <div class="flex items-center gap-2.5">
-                        <div class="w-9 h-9 rounded-full bg-[#EADBCE] text-[#5C3317] font-semibold flex items-center justify-center text-xs">
+                        <div class="w-9 h-9 rounded-full bg-[#EADBCE] text-[#5C3317] font-semibold flex items-center justify-center text-xs shrink-0">
                             {{ user?.name ? user.name.slice(0, 2).toUpperCase() : 'US' }}
                         </div>
                         <div class="flex-1 min-w-0">
                             <p class="text-xs font-bold text-[#5C3317] truncate">{{ user?.name }}</p>
-                            <span 
-                                v-if="user?.role === 'owner'" 
-                                class="inline-flex items-center gap-1 mt-0.5 px-2 py-0.5 rounded text-[10px] font-bold bg-[#F4E9DF] text-[#C06030] border border-[#EADBCE]"
+                            <span
+                                v-if="user?.role === 'owner'"
+                                class="inline-flex items-center gap-1 mt-0.5 px-2 py-0.5 rounded text-[10px] font-bold bg-[#F4E9DF] text-[#99431A] border border-[#EADBCE]"
                             >
-                                <ShieldCheck class="w-3 h-3" />
+                                <ShieldCheck class="w-3 h-3" aria-hidden="true" />
                                 PEMILIK (OWNER)
                             </span>
-                            <span 
-                                v-else 
-                                class="inline-flex items-center gap-1 mt-0.5 px-2 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200"
+                            <span
+                                v-else
+                                class="inline-flex items-center gap-1 mt-0.5 px-2 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-900 border border-amber-200"
                             >
-                                <UserCheck class="w-3 h-3" />
+                                <UserCheck class="w-3 h-3" aria-hidden="true" />
                                 STAF OPERASIONAL
                             </span>
                         </div>
@@ -105,39 +119,69 @@ const handleLogout = () => {
 
                 <!-- Navigation Links -->
                 <nav class="px-3 py-2 space-y-1">
-                    <div class="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-[#7A6F68]">
+                    <div class="px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#7A6F68]">
                         Menu Utama
                     </div>
 
                     <Link
                         href="/dashboard"
+                        @click="mobileMenuOpen = false"
                         :class="[
-                            'flex items-center gap-3 px-3 py-2.5 rounded-md text-xs font-semibold transition-colors',
-                            $page.url === '/dashboard' 
-                                ? 'bg-[#C06030] text-white shadow-xs' 
-                                : 'text-[#7A6F68] hover:text-[#5C3317] hover:bg-[#FDF8F3]'
+                            'min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-md text-xs font-semibold transition-colors',
+                            $page.url === '/dashboard'
+                                ? 'bg-[#B35425] text-white shadow-xs'
+                                : 'text-[#5C3317] hover:bg-[#FDF8F3]'
                         ]"
                     >
-                        <LayoutDashboard class="w-4 h-4 shrink-0" />
+                        <LayoutDashboard class="w-4 h-4 shrink-0" aria-hidden="true" />
                         <span>Dashboard Utama</span>
                     </Link>
 
                     <!-- Owner Specific Menus -->
                     <template v-if="user?.role === 'owner'">
-                        <div class="pt-4 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-[#7A6F68]">
+                        <div class="pt-4 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#7A6F68]">
                             Otoritas Pemilik
                         </div>
 
                         <Link
-                            href="/owner/users"
+                            href="/owner/products"
+                            @click="mobileMenuOpen = false"
                             :class="[
-                                'flex items-center gap-3 px-3 py-2.5 rounded-md text-xs font-semibold transition-colors',
-                                $page.url.startsWith('/owner/users') 
-                                ? 'bg-[#C06030] text-white shadow-xs' 
-                                : 'text-[#7A6F68] hover:text-[#5C3317] hover:bg-[#FDF8F3]'
+                                'min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-md text-xs font-semibold transition-colors',
+                                $page.url.startsWith('/owner/products')
+                                    ? 'bg-[#B35425] text-white shadow-xs'
+                                    : 'text-[#5C3317] hover:bg-[#FDF8F3]'
                             ]"
                         >
-                            <Users class="w-4 h-4 shrink-0" />
+                            <Package class="w-4 h-4 shrink-0" aria-hidden="true" />
+                            <span>Varian & Paket</span>
+                        </Link>
+
+                        <Link
+                            href="/owner/pricing"
+                            @click="mobileMenuOpen = false"
+                            :class="[
+                                'min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-md text-xs font-semibold transition-colors',
+                                $page.url.startsWith('/owner/pricing')
+                                    ? 'bg-[#B35425] text-white shadow-xs'
+                                    : 'text-[#5C3317] hover:bg-[#FDF8F3]'
+                            ]"
+                        >
+                            <Tag class="w-4 h-4 shrink-0" aria-hidden="true" />
+                            <span>Harga, HPP & Mix</span>
+                        </Link>
+
+                        <Link
+                            href="/owner/users"
+                            @click="mobileMenuOpen = false"
+                            :class="[
+                                'min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-md text-xs font-semibold transition-colors',
+                                $page.url.startsWith('/owner/users')
+                                    ? 'bg-[#B35425] text-white shadow-xs'
+                                    : 'text-[#5C3317] hover:bg-[#FDF8F3]'
+                            ]"
+                        >
+                            <Users class="w-4 h-4 shrink-0" aria-hidden="true" />
                             <span>Kelola Staf & Akun</span>
                         </Link>
                     </template>
@@ -149,18 +193,18 @@ const handleLogout = () => {
                 <button
                     type="button"
                     @click="handleLogout"
-                    class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-md text-xs font-semibold text-rose-700 hover:bg-rose-50 hover:text-rose-800 transition-colors cursor-pointer"
+                    class="min-h-[44px] w-full flex items-center gap-2.5 px-3 py-2.5 rounded-md text-xs font-semibold text-rose-800 hover:bg-rose-50 transition-colors"
                 >
-                    <LogOut class="w-4 h-4" />
+                    <LogOut class="w-4 h-4" aria-hidden="true" />
                     <span>Keluar dari Sistem</span>
                 </button>
             </div>
         </aside>
 
         <!-- Overlay backdrop for mobile -->
-        <div 
-            v-if="mobileMenuOpen" 
-            @click="mobileMenuOpen = false" 
+        <div
+            v-if="mobileMenuOpen"
+            @click="mobileMenuOpen = false"
             class="fixed inset-0 bg-black/30 z-30 lg:hidden"
             aria-hidden="true"
         ></div>
@@ -168,22 +212,30 @@ const handleLogout = () => {
         <!-- Main Content Area -->
         <div class="flex-1 flex flex-col min-w-0">
             <!-- Flash Message Banner -->
-            <div v-if="$page.props.flash?.success" class="bg-emerald-50 border-b border-emerald-200 px-4 sm:px-8 py-3 text-emerald-800 text-xs font-medium flex items-center gap-2">
-                <CheckCircle2 class="w-4 h-4 text-emerald-600 shrink-0" />
+            <div
+                v-if="$page.props.flash?.success"
+                role="status"
+                class="bg-emerald-50 border-b border-emerald-200 px-4 sm:px-8 py-3 text-emerald-900 text-xs font-medium flex items-center gap-2"
+            >
+                <CheckCircle2 class="w-4 h-4 text-emerald-700 shrink-0" aria-hidden="true" />
                 <span>{{ $page.props.flash.success }}</span>
             </div>
-            <div v-if="$page.props.flash?.error" class="bg-rose-50 border-b border-rose-200 px-4 sm:px-8 py-3 text-rose-800 text-xs font-medium flex items-center gap-2">
-                <AlertCircle class="w-4 h-4 text-rose-600 shrink-0" />
+            <div
+                v-if="$page.props.flash?.error"
+                role="alert"
+                class="bg-rose-50 border-b border-rose-200 px-4 sm:px-8 py-3 text-rose-900 text-xs font-medium flex items-center gap-2"
+            >
+                <AlertCircle class="w-4 h-4 text-rose-700 shrink-0" aria-hidden="true" />
                 <span>{{ $page.props.flash.error }}</span>
             </div>
 
-            <main class="flex-1 p-4 sm:p-8 max-w-7xl w-full mx-auto">
+            <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
                 <slot />
             </main>
 
             <!-- Operational Footer -->
             <footer class="border-t border-[#EADBCE] bg-white px-4 sm:px-8 py-4 text-center text-xs text-[#7A6F68]">
-                <span>Sistem Manajemen Bolen Sansaisha &bull; Versi 1.0 (Phase 2 Selesai)</span>
+                <span>Sistem Manajemen Bolen Sansaisha &bull; Versi 1.0 (Phase 3: Produk, HPP &amp; Harga)</span>
             </footer>
         </div>
     </div>

@@ -6,11 +6,12 @@
 @theme {
     --font-serif: 'Playfair Display', Georgia, serif;
     --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    
+
     --color-artisan-cream: #FDF8F3;
     --color-artisan-card: #FFFFFF;
-    --color-artisan-primary: #C06030;
-    --color-artisan-primary-hover: #A74E24;
+    /* #B35425 with white text yields 4.99:1 (WCAG AA pass); #99431A hover yields 6.46:1 */
+    --color-artisan-primary: #B35425;
+    --color-artisan-primary-hover: #99431A;
     --color-artisan-brown: #5C3317;
     --color-artisan-amber: #E8A020;
     --color-artisan-text: #2C2420;
@@ -18,8 +19,33 @@
     --color-artisan-border: #EADBCE;
 }
 
-body {
-    font-family: var(--font-sans);
-    background-color: var(--color-artisan-cream);
-    color: var(--color-artisan-text);
+@layer base {
+    body {
+        font-family: var(--font-sans);
+        background-color: var(--color-artisan-cream);
+        color: var(--color-artisan-text);
+    }
+
+    a[href],
+    button:not(:disabled),
+    summary,
+    select:not(:disabled),
+    label[for],
+    input[type='checkbox']:not(:disabled),
+    input[type='radio']:not(:disabled),
+    [role='button']:not([aria-disabled='true']) {
+        cursor: pointer;
+    }
+
+    button:disabled,
+    select:disabled,
+    input:disabled,
+    [aria-disabled='true'] {
+        cursor: not-allowed;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--color-artisan-primary);
+        outline-offset: 2px;
+    }
 }

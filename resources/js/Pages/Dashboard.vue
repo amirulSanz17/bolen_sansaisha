@@ -1,16 +1,20 @@
 <script setup lang="ts">
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
-import { 
-    ShieldCheck, 
-    UserCheck, 
-    Users, 
-    ArrowRight, 
-    CheckCircle2,
+import {
+    ShieldCheck,
+    UserCheck,
+    Users,
+    Package,
+    Tag,
+    ArrowRight,
     Lock,
-    Sparkles
 } from 'lucide-vue-next';
-import type { PageProps } from '@/types';
+import type { CatalogSummary, PageProps } from '@/types';
+
+defineProps<{
+    catalogSummary: CatalogSummary | null;
+}>();
 
 const page = usePage<PageProps>();
 const user = page.props.auth.user;
@@ -22,85 +26,129 @@ const user = page.props.auth.user;
 
         <div class="space-y-6">
             <!-- Greeting Banner -->
-            <div class="bg-white border border-[#EADBCE] rounded-2xl p-6 sm:p-8 shadow-sm">
+            <div class="bg-white border border-[#EADBCE] rounded-xl p-5 sm:p-8 shadow-sm">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
-                        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#FDF8F3] text-[#5C3317] border border-[#EADBCE] mb-2">
-                            <Sparkles class="w-3.5 h-3.5 text-[#C06030]" />
-                            <span>Autentikasi & Otorisasi Aktif</span>
-                        </div>
-                        <h2 class="font-serif text-2xl sm:text-3xl font-bold text-[#5C3317]">
-                            Selamat Datang, {{ user?.name }}!
-                        </h2>
+                        <h1 class="font-serif text-2xl sm:text-3xl font-bold text-[#5C3317]">
+                            Selamat Datang, {{ user?.name }}
+                        </h1>
                         <p class="text-xs sm:text-sm text-[#7A6F68] mt-1">
-                            Anda masuk dengan hak akses resmi sistem operasional Bolen Sansaisha.
+                            Anda masuk ke sistem operasional Bolen Sansaisha.
                         </p>
                     </div>
 
                     <div class="shrink-0">
-                        <div 
-                            v-if="user?.role === 'owner'" 
-                            class="px-4 py-3 rounded-xl bg-[#F4E9DF] border border-[#EADBCE] flex items-center gap-3"
+                        <div
+                            v-if="user?.role === 'owner'"
+                            class="px-4 py-3 rounded-lg bg-[#FDF8F3] border border-[#EADBCE] flex items-center gap-3"
                         >
-                            <ShieldCheck class="w-6 h-6 text-[#C06030]" />
+                            <ShieldCheck class="w-6 h-6 text-[#B35425]" aria-hidden="true" />
                             <div>
                                 <span class="text-[11px] font-bold text-[#7A6F68] uppercase block">Peran Aktif</span>
                                 <span class="text-sm font-bold text-[#5C3317] block">Pemilik (Full Access)</span>
                             </div>
                         </div>
-                        <div 
-                            v-else 
-                            class="px-4 py-3 rounded-xl bg-amber-50 border border-amber-200 flex items-center gap-3"
+                        <div
+                            v-else
+                            class="px-4 py-3 rounded-lg bg-amber-50 border border-amber-200 flex items-center gap-3"
                         >
-                            <UserCheck class="w-6 h-6 text-amber-800" />
+                            <UserCheck class="w-6 h-6 text-amber-800" aria-hidden="true" />
                             <div>
-                                <span class="text-[11px] font-bold text-amber-700 uppercase block">Peran Aktif</span>
-                                <span class="text-sm font-bold text-amber-900 block">Staf Operasional</span>
+                                <span class="text-[11px] font-bold text-amber-800 uppercase block">Peran Aktif</span>
+                                <span class="text-sm font-bold text-amber-950 block">Staf Operasional</span>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Role-Specific Action Cards -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <!-- Owner Quick Panel -->
-                <div v-if="user?.role === 'owner'" class="bg-white border border-[#EADBCE] rounded-xl p-6 shadow-sm flex flex-col justify-between">
+            <!-- Owner Operational Modules -->
+            <div v-if="user?.role === 'owner'" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Varian & Paket Card -->
+                <div class="bg-white border border-[#EADBCE] rounded-xl p-5 sm:p-6 shadow-sm flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between mb-3">
-                            <span class="text-xs font-bold uppercase tracking-wider text-[#C06030]">Modul Khusus Pemilik</span>
-                            <Users class="w-5 h-5 text-[#C06030]" />
+                            <span class="text-xs font-bold uppercase tracking-wider text-[#99431A]">Katalog Usaha</span>
+                            <Package class="w-5 h-5 text-[#B35425]" aria-hidden="true" />
                         </div>
-                        <h3 class="font-serif text-lg font-bold text-[#5C3317] mb-1">Manajemen Staf & Pengguna</h3>
+                        <h2 class="font-serif text-lg font-bold text-[#5C3317] mb-1">Varian Bolen &amp; Ukuran Paket</h2>
                         <p class="text-xs text-[#7A6F68] leading-relaxed mb-4">
-                            Tambah akun baru untuk anggota keluarga atau staf, perbarui kata sandi, ubah status aktif/nonaktif, dan batasi akses operasional.
+                            Kelola 5 varian rasa, HPP dasar per pcs, ukuran paket (Satuan, Isi 5, 6, 8, 10), dan biaya kemasan standar.
+                        </p>
+                        <div v-if="catalogSummary" class="mb-4 p-3 rounded-lg bg-[#FDF8F3] border border-[#EADBCE] text-xs text-[#5C3317] flex justify-between">
+                            <span>{{ catalogSummary.activeProducts }} varian aktif</span>
+                            <span class="font-semibold">{{ catalogSummary.activePackages }} ukuran paket</span>
+                        </div>
+                    </div>
+                    <Link
+                        href="/owner/products"
+                        class="min-h-[44px] inline-flex items-center justify-between px-4 py-2.5 rounded-lg bg-[#B35425] hover:bg-[#99431A] text-white text-xs font-bold transition-colors shadow-xs"
+                    >
+                        <span>Kelola Varian &amp; Paket</span>
+                        <ArrowRight class="w-4 h-4" aria-hidden="true" />
+                    </Link>
+                </div>
+
+                <!-- Harga & HPP Card -->
+                <div class="bg-white border border-[#EADBCE] rounded-xl p-5 sm:p-6 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold uppercase tracking-wider text-[#99431A]">HPP &amp; Margin</span>
+                            <Tag class="w-5 h-5 text-[#B35425]" aria-hidden="true" />
+                        </div>
+                        <h2 class="font-serif text-lg font-bold text-[#5C3317] mb-1">Harga Jual &amp; Paket Mix</h2>
+                        <p class="text-xs text-[#7A6F68] leading-relaxed mb-4">
+                            Atur harga rekomendasi dari rumus margin, lakukan override manual, serta simulasikan HPP paket campuran.
+                        </p>
+                        <div v-if="catalogSummary" class="mb-4 p-3 rounded-lg bg-[#FDF8F3] border border-[#EADBCE] text-xs text-[#5C3317] flex justify-between">
+                            <span>Harga terisi:</span>
+                            <span class="font-semibold">
+                                {{ catalogSummary.configuredPrices }} / {{ catalogSummary.totalPriceSlots }} kombinasi
+                            </span>
+                        </div>
+                    </div>
+                    <Link
+                        href="/owner/pricing"
+                        class="min-h-[44px] inline-flex items-center justify-between px-4 py-2.5 rounded-lg bg-[#B35425] hover:bg-[#99431A] text-white text-xs font-bold transition-colors shadow-xs"
+                    >
+                        <span>Buka Matriks Harga &amp; HPP</span>
+                        <ArrowRight class="w-4 h-4" aria-hidden="true" />
+                    </Link>
+                </div>
+
+                <!-- Manajemen Staf Card -->
+                <div class="bg-white border border-[#EADBCE] rounded-xl p-5 sm:p-6 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold uppercase tracking-wider text-[#99431A]">Akun &amp; Akses</span>
+                            <Users class="w-5 h-5 text-[#B35425]" aria-hidden="true" />
+                        </div>
+                        <h2 class="font-serif text-lg font-bold text-[#5C3317] mb-1">Manajemen Staf &amp; Pengguna</h2>
+                        <p class="text-xs text-[#7A6F68] leading-relaxed mb-4">
+                            Tambah akun anggota keluarga atau staf, perbarui kata sandi, dan atur status aktif akun operasional.
                         </p>
                     </div>
                     <Link
                         href="/owner/users"
-                        class="inline-flex items-center justify-between px-4 py-2.5 rounded-lg bg-[#C06030] hover:bg-[#A74E24] text-white text-xs font-bold transition-colors shadow-xs"
+                        class="min-h-[44px] inline-flex items-center justify-between px-4 py-2.5 rounded-lg border border-[#EADBCE] bg-[#FDF8F3] hover:bg-[#F4E9DF] text-[#5C3317] text-xs font-bold transition-colors"
                     >
                         <span>Buka Manajemen Pengguna</span>
-                        <ArrowRight class="w-4 h-4" />
+                        <ArrowRight class="w-4 h-4" aria-hidden="true" />
                     </Link>
                 </div>
+            </div>
 
-                <!-- Next Phase Card -->
-                <div class="bg-white border border-[#EADBCE] rounded-xl p-6 shadow-sm flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center justify-between mb-3">
-                            <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Status Pengembangan</span>
-                            <CheckCircle2 class="w-5 h-5 text-emerald-600" />
-                        </div>
-                        <h3 class="font-serif text-lg font-bold text-[#5C3317] mb-1">Tahap Selanjutnya: Phase 3</h3>
-                        <p class="text-xs text-[#7A6F68] leading-relaxed mb-4">
-                            Modul Produk, HPP & Harga: Pengelolaan 5 varian bolen, 5 ukuran paket, input HPP komponen, target margin, dan rumus rekomendasi harga otomatis.
-                        </p>
-                    </div>
-                    <div class="px-4 py-2.5 rounded-lg bg-[#FDF8F3] border border-[#EADBCE] text-xs font-semibold text-[#5C3317] flex items-center justify-between">
-                        <span>Menunggu instruksi Lanjut Phase 3</span>
-                        <Lock class="w-3.5 h-3.5 text-[#7A6F68]" />
-                    </div>
+            <!-- Next Phase Notice -->
+            <div class="bg-white border border-[#EADBCE] rounded-xl p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="font-serif text-base font-bold text-[#5C3317]">Tahap Pengembangan Berikutnya: Phase 4 (POS &amp; Pre-Order)</h2>
+                    <p class="text-xs text-[#7A6F68] mt-1">
+                        Setelah katalog varian, ukuran paket, HPP, dan harga jual siap, Phase 4 akan menghadirkan modul kasir POS, pencatatan PO, dan komposisi paket campuran pada transaksi.
+                    </p>
+                </div>
+                <div class="px-3.5 py-2 rounded-lg bg-[#FDF8F3] border border-[#EADBCE] text-xs font-semibold text-[#5C3317] inline-flex items-center gap-2 shrink-0">
+                    <Lock class="w-3.5 h-3.5 text-[#7A6F68]" aria-hidden="true" />
+                    <span>Siap untuk Phase 4</span>
                 </div>
             </div>
         </div>
