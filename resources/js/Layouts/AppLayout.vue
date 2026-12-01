@@ -3,6 +3,9 @@ import { ref, onMounted, onUnmounted } from 'vue';
 import { Link, usePage, router } from '@inertiajs/vue3';
 import {
     LayoutDashboard,
+    ShoppingBag,
+    ClipboardList,
+    UserRound,
     Users,
     Package,
     Tag,
@@ -79,7 +82,7 @@ onUnmounted(() => {
             ]"
             aria-label="Navigasi utama"
         >
-            <div>
+            <div class="overflow-y-auto">
                 <!-- Brand Header -->
                 <div class="p-5 border-b border-[#EADBCE] hidden lg:flex items-center gap-3">
                     <div class="w-10 h-10 rounded-lg bg-[#B35425] text-white font-bold flex items-center justify-center text-base shadow-sm">
@@ -91,7 +94,7 @@ onUnmounted(() => {
                     </div>
                 </div>
 
-                <!-- User Profile Summary in Sidebar -->
+                <!-- User Profile Summary -->
                 <div class="p-3.5 mx-3 my-3 rounded-lg bg-[#FDF8F3] border border-[#EADBCE]">
                     <div class="flex items-center gap-2.5">
                         <div class="w-9 h-9 rounded-full bg-[#EADBCE] text-[#5C3317] font-semibold flex items-center justify-center text-xs shrink-0">
@@ -120,7 +123,7 @@ onUnmounted(() => {
                 <!-- Navigation Links -->
                 <nav class="px-3 py-2 space-y-1">
                     <div class="px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#7A6F68]">
-                        Menu Utama
+                        Operasional Harian
                     </div>
 
                     <Link
@@ -135,6 +138,48 @@ onUnmounted(() => {
                     >
                         <LayoutDashboard class="w-4 h-4 shrink-0" aria-hidden="true" />
                         <span>Dashboard Utama</span>
+                    </Link>
+
+                    <Link
+                        href="/pos"
+                        @click="mobileMenuOpen = false"
+                        :class="[
+                            'min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-md text-xs font-semibold transition-colors',
+                            $page.url.startsWith('/pos')
+                                ? 'bg-[#B35425] text-white shadow-xs'
+                                : 'text-[#5C3317] hover:bg-[#FDF8F3]'
+                        ]"
+                    >
+                        <ShoppingBag class="w-4 h-4 shrink-0" aria-hidden="true" />
+                        <span>Kasir POS</span>
+                    </Link>
+
+                    <Link
+                        href="/orders"
+                        @click="mobileMenuOpen = false"
+                        :class="[
+                            'min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-md text-xs font-semibold transition-colors',
+                            $page.url.startsWith('/orders')
+                                ? 'bg-[#B35425] text-white shadow-xs'
+                                : 'text-[#5C3317] hover:bg-[#FDF8F3]'
+                        ]"
+                    >
+                        <ClipboardList class="w-4 h-4 shrink-0" aria-hidden="true" />
+                        <span>Pesanan &amp; Pre-Order</span>
+                    </Link>
+
+                    <Link
+                        href="/customers"
+                        @click="mobileMenuOpen = false"
+                        :class="[
+                            'min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-md text-xs font-semibold transition-colors',
+                            $page.url.startsWith('/customers')
+                                ? 'bg-[#B35425] text-white shadow-xs'
+                                : 'text-[#5C3317] hover:bg-[#FDF8F3]'
+                        ]"
+                    >
+                        <UserRound class="w-4 h-4 shrink-0" aria-hidden="true" />
+                        <span>Data Pelanggan</span>
                     </Link>
 
                     <!-- Owner Specific Menus -->
@@ -154,7 +199,7 @@ onUnmounted(() => {
                             ]"
                         >
                             <Package class="w-4 h-4 shrink-0" aria-hidden="true" />
-                            <span>Varian & Paket</span>
+                            <span>Varian &amp; Paket</span>
                         </Link>
 
                         <Link
@@ -168,7 +213,7 @@ onUnmounted(() => {
                             ]"
                         >
                             <Tag class="w-4 h-4 shrink-0" aria-hidden="true" />
-                            <span>Harga, HPP & Mix</span>
+                            <span>Harga, HPP &amp; Mix</span>
                         </Link>
 
                         <Link
@@ -182,7 +227,7 @@ onUnmounted(() => {
                             ]"
                         >
                             <Users class="w-4 h-4 shrink-0" aria-hidden="true" />
-                            <span>Kelola Staf & Akun</span>
+                            <span>Kelola Staf &amp; Akun</span>
                         </Link>
                     </template>
                 </nav>
@@ -235,7 +280,7 @@ onUnmounted(() => {
 
             <!-- Operational Footer -->
             <footer class="border-t border-[#EADBCE] bg-white px-4 sm:px-8 py-4 text-center text-xs text-[#7A6F68]">
-                <span>Sistem Manajemen Bolen Sansaisha &bull; Versi 1.0 (Phase 3: Produk, HPP &amp; Harga)</span>
+                <span>Sistem Manajemen Bolen Sansaisha &bull; Versi 1.0 (Phase 4: POS, PO &amp; Pelanggan)</span>
             </footer>
         </div>
     </div>
