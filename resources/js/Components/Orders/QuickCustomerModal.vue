@@ -71,13 +71,13 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
         aria-labelledby="quick-cust-title"
         @click.self="emit('close')"
     >
-        <div class="bg-white border border-[#EADBCE] rounded-xl w-full max-w-md shadow-xl overflow-hidden">
-            <div class="px-5 py-4 border-b border-[#EADBCE] bg-[#FDF8F3] flex items-center justify-between">
-                <h2 id="quick-cust-title" class="font-serif text-lg font-bold text-[#5C3317]">Tambah Pelanggan Cepat</h2>
+        <div class="bg-white border border-artisan-border rounded-xl w-full max-w-md shadow-xl overflow-hidden">
+            <div class="px-5 py-4 border-b border-artisan-border bg-artisan-cream flex items-center justify-between">
+                <h2 id="quick-cust-title" class="font-serif text-lg font-bold text-artisan-brown">Tambah Pelanggan Cepat</h2>
                 <button
                     type="button"
                     @click="emit('close')"
-                    class="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-md text-[#7A6F68] hover:text-[#5C3317]"
+                    class="min-h-11 min-w-11 inline-flex items-center justify-center rounded-md text-artisan-muted hover:text-artisan-brown"
                     aria-label="Tutup form pelanggan"
                 >
                     <X class="w-5 h-5" aria-hidden="true" />
@@ -95,51 +95,51 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
                 </div>
 
                 <div>
-                    <label for="qc-name" class="block text-xs font-semibold text-[#5C3317] mb-1.5">Nama Pelanggan *</label>
+                    <label for="qc-name" class="block text-xs font-semibold text-artisan-brown mb-1.5">Nama Pelanggan *</label>
                     <input
                         id="qc-name"
                         v-model="name"
                         type="text"
                         required
                         placeholder="Nama lengkap pelanggan"
-                        class="w-full px-3.5 py-2.5 text-xs bg-[#FDF8F3]/50 border border-[#EADBCE] rounded-lg focus:bg-white"
+                        class="w-full px-3.5 py-2.5 text-xs bg-artisan-cream/50 border border-artisan-border rounded-lg focus:bg-white"
                     />
                 </div>
 
                 <div>
-                    <label for="qc-phone" class="block text-xs font-semibold text-[#5C3317] mb-1.5">Nomor HP / WhatsApp</label>
+                    <label for="qc-phone" class="block text-xs font-semibold text-artisan-brown mb-1.5">Nomor HP / WhatsApp</label>
                     <input
                         id="qc-phone"
                         v-model="phone"
                         type="text"
                         placeholder="08xxxxxxxxxx"
-                        class="w-full px-3.5 py-2.5 text-xs bg-[#FDF8F3]/50 border border-[#EADBCE] rounded-lg focus:bg-white"
+                        class="w-full px-3.5 py-2.5 text-xs bg-artisan-cream/50 border border-artisan-border rounded-lg focus:bg-white"
                     />
                 </div>
 
                 <div>
-                    <label for="qc-addr" class="block text-xs font-semibold text-[#5C3317] mb-1.5">Alamat (Opsional)</label>
+                    <label for="qc-addr" class="block text-xs font-semibold text-artisan-brown mb-1.5">Alamat (Opsional)</label>
                     <textarea
                         id="qc-addr"
                         v-model="address"
                         rows="2"
                         placeholder="Alamat pengiriman utama"
-                        class="w-full px-3.5 py-2.5 text-xs bg-[#FDF8F3]/50 border border-[#EADBCE] rounded-lg focus:bg-white"
+                        class="w-full px-3.5 py-2.5 text-xs bg-artisan-cream/50 border border-artisan-border rounded-lg focus:bg-white"
                     ></textarea>
                 </div>
 
-                <div class="pt-3 border-t border-[#EADBCE] flex justify-end gap-3">
+                <div class="pt-3 border-t border-artisan-border flex justify-end gap-3">
                     <button
                         type="button"
                         @click="emit('close')"
-                        class="min-h-[44px] px-4 py-2 text-xs font-semibold text-[#7A6F68]"
+                        class="min-h-11 px-4 py-2 text-xs font-semibold text-artisan-muted"
                     >
                         Batal
                     </button>
                     <button
                         type="submit"
                         :disabled="saving"
-                        class="min-h-[44px] px-5 py-2.5 rounded-lg bg-[#B35425] hover:bg-[#99431A] text-white text-xs font-bold inline-flex items-center gap-2 disabled:opacity-60"
+                        class="min-h-11 px-5 py-2.5 rounded-lg bg-artisan-primary hover:bg-artisan-primary-hover text-white text-xs font-bold inline-flex items-center gap-2 disabled:opacity-60"
                     >
                         <Save class="w-4 h-4" aria-hidden="true" />
                         <span>{{ saving ? 'Menyimpan...' : 'Simpan Pelanggan' }}</span>

@@ -125,7 +125,7 @@ const openEditPackage = (pkg: ProductPackage) => {
     packageForm.default_packaging_cost = Number(pkg.default_packaging_cost);
     packageForm.default_additional_cost = Number(pkg.default_additional_cost);
     packageForm.mix_target_margin_percent = Math.round(Number(pkg.mix_target_margin) * 10000) / 100;
-    packageForm.is_mix_manual_price = pkg.is_mix_manual_price;
+    packageForm.is_mix_manual_price = pkg.is_mix_manual_price ?? false;
     packageForm.mix_selling_price = pkg.mix_selling_price !== null ? Number(pkg.mix_selling_price) : null;
     packageForm.is_active = pkg.is_active;
     packageForm.sort_order = pkg.sort_order;
@@ -174,8 +174,8 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
             <!-- Page Header -->
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <h1 class="font-serif text-2xl font-bold text-[#5C3317]">Varian Bolen &amp; Ukuran Paket</h1>
-                    <p class="text-xs sm:text-sm text-[#7A6F68] mt-0.5">
+                    <h1 class="font-serif text-2xl font-bold text-artisan-brown">Varian Bolen &amp; Ukuran Paket</h1>
+                    <p class="text-xs sm:text-sm text-artisan-muted mt-0.5">
                         Kelola varian rasa, HPP dasar per pcs, ukuran kemasan, dan harga paket campuran.
                     </p>
                 </div>
@@ -183,9 +183,9 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
                 <div class="flex flex-wrap items-center gap-2">
                     <Link
                         href="/owner/pricing"
-                        class="min-h-[44px] inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-[#EADBCE] bg-white hover:bg-[#FDF8F3] text-[#5C3317] text-xs font-bold transition-colors"
+                        class="min-h-11 inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-artisan-border bg-white hover:bg-artisan-cream text-artisan-brown text-xs font-bold transition-colors"
                     >
-                        <Tag class="w-4 h-4 text-[#B35425]" aria-hidden="true" />
+                        <Tag class="w-4 h-4 text-artisan-primary" aria-hidden="true" />
                         <span>Atur Matriks Harga</span>
                     </Link>
 
@@ -193,7 +193,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
                         v-if="activeTab === 'variants'"
                         type="button"
                         @click="openCreateProduct"
-                        class="min-h-[44px] inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#B35425] hover:bg-[#99431A] text-white text-xs font-bold transition-colors shadow-xs"
+                        class="min-h-11 inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-artisan-primary hover:bg-artisan-primary-hover text-white text-xs font-bold transition-colors shadow-xs"
                     >
                         <Plus class="w-4 h-4" aria-hidden="true" />
                         <span>Tambah Varian</span>
@@ -203,7 +203,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
                         v-else
                         type="button"
                         @click="openCreatePackage"
-                        class="min-h-[44px] inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#B35425] hover:bg-[#99431A] text-white text-xs font-bold transition-colors shadow-xs"
+                        class="min-h-11 inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-artisan-primary hover:bg-artisan-primary-hover text-white text-xs font-bold transition-colors shadow-xs"
                     >
                         <Plus class="w-4 h-4" aria-hidden="true" />
                         <span>Tambah Paket</span>
@@ -212,17 +212,17 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
             </div>
 
             <!-- Tabs -->
-            <div class="border-b border-[#EADBCE] flex gap-2" role="tablist" aria-label="Kategori katalog">
+            <div class="border-b border-artisan-border flex gap-2" role="tablist" aria-label="Kategori katalog">
                 <button
                     type="button"
                     role="tab"
                     :aria-selected="activeTab === 'variants'"
                     @click="activeTab = 'variants'"
                     :class="[
-                        'min-h-[44px] px-4 py-2.5 text-xs font-bold border-b-2 inline-flex items-center gap-2 transition-colors',
+                        'min-h-11 px-4 py-2.5 text-xs font-bold border-b-2 inline-flex items-center gap-2 transition-colors',
                         activeTab === 'variants'
-                            ? 'border-[#B35425] text-[#99431A]'
-                            : 'border-transparent text-[#7A6F68] hover:text-[#5C3317]'
+                            ? 'border-artisan-primary text-artisan-primary-hover'
+                            : 'border-transparent text-artisan-muted hover:text-artisan-brown'
                     ]"
                 >
                     <Package class="w-4 h-4" aria-hidden="true" />
@@ -235,10 +235,10 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
                     :aria-selected="activeTab === 'packages'"
                     @click="activeTab = 'packages'"
                     :class="[
-                        'min-h-[44px] px-4 py-2.5 text-xs font-bold border-b-2 inline-flex items-center gap-2 transition-colors',
+                        'min-h-11 px-4 py-2.5 text-xs font-bold border-b-2 inline-flex items-center gap-2 transition-colors',
                         activeTab === 'packages'
-                            ? 'border-[#B35425] text-[#99431A]'
-                            : 'border-transparent text-[#7A6F68] hover:text-[#5C3317]'
+                            ? 'border-artisan-primary text-artisan-primary-hover'
+                            : 'border-transparent text-artisan-muted hover:text-artisan-brown'
                     ]"
                 >
                     <Layers class="w-4 h-4" aria-hidden="true" />
@@ -249,14 +249,14 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
             <!-- Tab 1: Varian Produk -->
             <section v-if="activeTab === 'variants'" aria-label="Daftar varian produk">
                 <!-- Empty State -->
-                <div v-if="products.length === 0" class="bg-white border border-[#EADBCE] rounded-xl p-8 text-center">
-                    <Package class="w-10 h-10 mx-auto text-[#7A6F68] mb-3" aria-hidden="true" />
-                    <h2 class="font-serif text-base font-bold text-[#5C3317]">Belum ada varian produk</h2>
-                    <p class="text-xs text-[#7A6F68] mt-1 mb-4">Tambahkan varian bolen pertama untuk mulai mengatur harga dan HPP.</p>
+                <div v-if="products.length === 0" class="bg-white border border-artisan-border rounded-xl p-8 text-center">
+                    <Package class="w-10 h-10 mx-auto text-artisan-muted mb-3" aria-hidden="true" />
+                    <h2 class="font-serif text-base font-bold text-artisan-brown">Belum ada varian produk</h2>
+                    <p class="text-xs text-artisan-muted mt-1 mb-4">Tambahkan varian bolen pertama untuk mulai mengatur harga dan HPP.</p>
                     <button
                         type="button"
                         @click="openCreateProduct"
-                        class="min-h-[44px] inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#B35425] hover:bg-[#99431A] text-white text-xs font-bold"
+                        class="min-h-11 inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-artisan-primary hover:bg-artisan-primary-hover text-white text-xs font-bold"
                     >
                         <Plus class="w-4 h-4" aria-hidden="true" />
                         <span>Tambah Varian</span>
@@ -268,12 +268,12 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
                     <div
                         v-for="item in products"
                         :key="item.id"
-                        class="bg-white border border-[#EADBCE] rounded-xl p-4 shadow-xs space-y-3"
+                        class="bg-white border border-artisan-border rounded-xl p-4 shadow-xs space-y-3"
                     >
                         <div class="flex items-start justify-between gap-2">
                             <div>
-                                <h2 class="font-bold text-sm text-[#5C3317]">{{ item.name }}</h2>
-                                <p v-if="item.description" class="text-xs text-[#7A6F68] mt-0.5">{{ item.description }}</p>
+                                <h2 class="font-bold text-sm text-artisan-brown">{{ item.name }}</h2>
+                                <p v-if="item.description" class="text-xs text-artisan-muted mt-0.5">{{ item.description }}</p>
                             </div>
                             <span
                                 :class="[
@@ -287,16 +287,16 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
                             </span>
                         </div>
 
-                        <div class="grid grid-cols-2 gap-2 pt-2 border-t border-[#F4E9DF] text-xs">
+                        <div class="grid grid-cols-2 gap-2 pt-2 border-t border-artisan-surface-soft text-xs">
                             <div>
-                                <span class="text-[#7A6F68] block text-[11px]">HPP Dasar / pcs</span>
-                                <span class="font-bold text-[#5C3317]">
+                                <span class="text-artisan-muted block text-[11px]">HPP Dasar / pcs</span>
+                                <span class="font-bold text-artisan-brown">
                                     {{ Number(item.base_hpp) > 0 ? formatRupiahExact(item.base_hpp) : 'Belum diisi' }}
                                 </span>
                             </div>
                             <div>
-                                <span class="text-[#7A6F68] block text-[11px]">Harga Paket Terisi</span>
-                                <span class="font-semibold text-[#5C3317]">
+                                <span class="text-artisan-muted block text-[11px]">Harga Paket Terisi</span>
+                                <span class="font-semibold text-artisan-brown">
                                     {{ item.configured_prices_count ?? 0 }} / {{ packages.length }} paket
                                 </span>
                             </div>
@@ -305,7 +305,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
                         <button
                             type="button"
                             @click="openEditProduct(item)"
-                            class="min-h-[44px] w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-[#EADBCE] bg-[#FDF8F3] hover:bg-[#F4E9DF] text-[#5C3317] text-xs font-bold"
+                            class="min-h-11 w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-artisan-border bg-artisan-cream hover:bg-artisan-surface-soft text-artisan-brown text-xs font-bold"
                         >
                             <Edit3 class="w-4 h-4" aria-hidden="true" />
                             <span>Ubah Varian &amp; HPP Dasar</span>
@@ -314,10 +314,10 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
                 </div>
 
                 <!-- Desktop Table -->
-                <div v-if="products.length > 0" class="hidden md:block bg-white border border-[#EADBCE] rounded-xl shadow-sm overflow-hidden">
+                <div v-if="products.length > 0" class="hidden md:block bg-white border border-artisan-border rounded-xl shadow-sm overflow-hidden">
                     <div class="overflow-x-auto">
                         <table class="w-full text-left text-xs">
-                            <thead class="bg-[#FDF8F3] border-b border-[#EADBCE] text-[#5C3317] font-bold uppercase tracking-wider text-[11px]">
+                            <thead class="bg-artisan-cream border-b border-artisan-border text-artisan-brown font-bold uppercase tracking-wider text-[11px]">
                                 <tr>
                                     <th class="px-5 py-3.5">Urutan</th>
                                     <th class="px-5 py-3.5">Nama Varian</th>
@@ -327,18 +327,18 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
                                     <th class="px-5 py-3.5 text-right">Aksi</th>
                                 </tr>
                             </thead>
-                            <tbody class="divide-y divide-[#EADBCE]">
-                                <tr v-for="item in products" :key="item.id" class="hover:bg-[#FDF8F3]/60 transition-colors">
-                                    <td class="px-5 py-4 font-semibold text-[#7A6F68]">#{{ item.sort_order }}</td>
+                            <tbody class="divide-y divide-artisan-border">
+                                <tr v-for="item in products" :key="item.id" class="hover:bg-artisan-cream/60 transition-colors">
+                                    <td class="px-5 py-4 font-semibold text-artisan-muted">#{{ item.sort_order }}</td>
                                     <td class="px-5 py-4">
-                                        <div class="font-bold text-[#5C3317] text-sm">{{ item.name }}</div>
-                                        <div v-if="item.description" class="text-[#7A6F68] mt-0.5">{{ item.description }}</div>
+                                        <div class="font-bold text-artisan-brown text-sm">{{ item.name }}</div>
+                                        <div v-if="item.description" class="text-artisan-muted mt-0.5">{{ item.description }}</div>
                                     </td>
-                                    <td class="px-5 py-4 font-bold text-[#5C3317]">
+                                    <td class="px-5 py-4 font-bold text-artisan-brown">
                                         <span v-if="Number(item.base_hpp) > 0">{{ formatRupiahExact(item.base_hpp) }}</span>
-                                        <span v-else class="text-[#7A6F68] font-medium">Belum diisi (Rp0)</span>
+                                        <span v-else class="text-artisan-muted font-medium">Belum diisi (Rp0)</span>
                                     </td>
-                                    <td class="px-5 py-4 text-[#5C3317]">
+                                    <td class="px-5 py-4 text-artisan-brown">
                                         {{ item.configured_prices_count ?? 0 }} / {{ packages.length }} paket terisi
                                     </td>
                                     <td class="px-5 py-4">
@@ -357,7 +357,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
                                         <button
                                             type="button"
                                             @click="openEditProduct(item)"
-                                            class="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-[#EADBCE] text-[#5C3317] hover:bg-[#FDF8F3] font-semibold text-xs transition-colors"
+                                            class="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-artisan-border text-artisan-brown hover:bg-artisan-cream font-semibold text-xs transition-colors"
                                         >
                                             <Edit3 class="w-3.5 h-3.5" aria-hidden="true" />
                                             <span>Ubah</span>
@@ -372,8 +372,8 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
 
             <!-- Tab 2: Ukuran Paket -->
             <section v-else aria-label="Daftar ukuran paket" class="space-y-4">
-                <div class="bg-[#FDF8F3] border border-[#EADBCE] rounded-xl p-4 flex items-start gap-3 text-xs text-[#5C3317]">
-                    <Info class="w-4 h-4 text-[#B35425] shrink-0 mt-0.5" aria-hidden="true" />
+                <div class="bg-artisan-cream border border-artisan-border rounded-xl p-4 flex items-start gap-3 text-xs text-artisan-brown">
+                    <Info class="w-4 h-4 text-artisan-primary shrink-0 mt-0.5" aria-hidden="true" />
                     <div>
                         <span class="font-bold">Aturan Paket Bolen Sansaisha:</span>
                         Paket yang tersedia meliputi Satuan, Isi 5, Isi 6, Isi 8, dan Isi 10.
@@ -387,12 +387,12 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
                     <div
                         v-for="pkg in packages"
                         :key="pkg.id"
-                        class="bg-white border border-[#EADBCE] rounded-xl p-4 shadow-xs space-y-3"
+                        class="bg-white border border-artisan-border rounded-xl p-4 shadow-xs space-y-3"
                     >
                         <div class="flex items-start justify-between gap-2">
                             <div>
-                                <h2 class="font-bold text-sm text-[#5C3317]">{{ pkg.name }} ({{ pkg.quantity }} pcs)</h2>
-                                <span class="text-[11px] text-[#7A6F68]">
+                                <h2 class="font-bold text-sm text-artisan-brown">{{ pkg.name }} ({{ pkg.quantity }} pcs)</h2>
+                                <span class="text-[11px] text-artisan-muted">
                                     {{ pkg.allow_mix ? 'Mendukung Paket Campuran (Mix)' : 'Khusus Varian Tunggal' }}
                                 </span>
                             </div>
@@ -408,16 +408,16 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
                             </span>
                         </div>
 
-                        <div class="grid grid-cols-2 gap-2 pt-2 border-t border-[#F4E9DF] text-xs">
+                        <div class="grid grid-cols-2 gap-2 pt-2 border-t border-artisan-surface-soft text-xs">
                             <div>
-                                <span class="text-[#7A6F68] block text-[11px]">Kemasan / Tambahan</span>
-                                <span class="font-semibold text-[#5C3317]">
+                                <span class="text-artisan-muted block text-[11px]">Kemasan / Tambahan</span>
+                                <span class="font-semibold text-artisan-brown">
                                     {{ formatRupiahExact(pkg.default_packaging_cost) }} / {{ formatRupiahExact(pkg.default_additional_cost) }}
                                 </span>
                             </div>
                             <div>
-                                <span class="text-[#7A6F68] block text-[11px]">Harga Paket Mix</span>
-                                <span class="font-bold text-[#5C3317]">
+                                <span class="text-artisan-muted block text-[11px]">Harga Paket Mix</span>
+                                <span class="font-bold text-artisan-brown">
                                     {{ pkg.allow_mix ? (pkg.mix_selling_price !== null ? formatRupiahExact(pkg.mix_selling_price) : 'Belum diatur') : '-' }}
                                 </span>
                             </div>
@@ -426,7 +426,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
                         <button
                             type="button"
                             @click="openEditPackage(pkg)"
-                            class="min-h-[44px] w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-[#EADBCE] bg-[#FDF8F3] hover:bg-[#F4E9DF] text-[#5C3317] text-xs font-bold"
+                            class="min-h-11 w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-artisan-border bg-artisan-cream hover:bg-artisan-surface-soft text-artisan-brown text-xs font-bold"
                         >
                             <Edit3 class="w-4 h-4" aria-hidden="true" />
                             <span>Atur Kemasan &amp; Harga Mix</span>
@@ -435,10 +435,10 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
                 </div>
 
                 <!-- Desktop Table -->
-                <div class="hidden md:block bg-white border border-[#EADBCE] rounded-xl shadow-sm overflow-hidden">
+                <div class="hidden md:block bg-white border border-artisan-border rounded-xl shadow-sm overflow-hidden">
                     <div class="overflow-x-auto">
                         <table class="w-full text-left text-xs">
-                            <thead class="bg-[#FDF8F3] border-b border-[#EADBCE] text-[#5C3317] font-bold uppercase tracking-wider text-[11px]">
+                            <thead class="bg-artisan-cream border-b border-artisan-border text-artisan-brown font-bold uppercase tracking-wider text-[11px]">
                                 <tr>
                                     <th class="px-5 py-3.5">Nama Paket</th>
                                     <th class="px-5 py-3.5">Isi</th>
@@ -449,22 +449,22 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
                                     <th class="px-5 py-3.5 text-right">Aksi</th>
                                 </tr>
                             </thead>
-                            <tbody class="divide-y divide-[#EADBCE]">
-                                <tr v-for="pkg in packages" :key="pkg.id" class="hover:bg-[#FDF8F3]/60 transition-colors">
-                                    <td class="px-5 py-4 font-bold text-[#5C3317] text-sm">{{ pkg.name }}</td>
-                                    <td class="px-5 py-4 font-semibold text-[#5C3317]">{{ pkg.quantity }} pcs</td>
-                                    <td class="px-5 py-4 text-[#5C3317]">{{ formatRupiahExact(pkg.default_packaging_cost) }}</td>
-                                    <td class="px-5 py-4 text-[#5C3317]">{{ formatRupiahExact(pkg.default_additional_cost) }}</td>
+                            <tbody class="divide-y divide-artisan-border">
+                                <tr v-for="pkg in packages" :key="pkg.id" class="hover:bg-artisan-cream/60 transition-colors">
+                                    <td class="px-5 py-4 font-bold text-artisan-brown text-sm">{{ pkg.name }}</td>
+                                    <td class="px-5 py-4 font-semibold text-artisan-brown">{{ pkg.quantity }} pcs</td>
+                                    <td class="px-5 py-4 text-artisan-brown">{{ formatRupiahExact(pkg.default_packaging_cost) }}</td>
+                                    <td class="px-5 py-4 text-artisan-brown">{{ formatRupiahExact(pkg.default_additional_cost) }}</td>
                                     <td class="px-5 py-4">
                                         <template v-if="pkg.allow_mix">
-                                            <div class="font-bold text-[#5C3317]">
+                                            <div class="font-bold text-artisan-brown">
                                                 {{ pkg.mix_selling_price !== null ? formatRupiahExact(pkg.mix_selling_price) : 'Harga belum diisi' }}
                                             </div>
-                                            <div class="text-[11px] text-[#7A6F68]">
+                                            <div class="text-[11px] text-artisan-muted">
                                                 Target margin mix: {{ formatMarginPercent(pkg.mix_target_margin) }}
                                             </div>
                                         </template>
-                                        <span v-else class="text-[#7A6F68]">Tidak berlaku (satuan)</span>
+                                        <span v-else class="text-artisan-muted">Tidak berlaku (satuan)</span>
                                     </td>
                                     <td class="px-5 py-4">
                                         <span
@@ -482,7 +482,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
                                         <button
                                             type="button"
                                             @click="openEditPackage(pkg)"
-                                            class="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-[#EADBCE] text-[#5C3317] hover:bg-[#FDF8F3] font-semibold text-xs transition-colors"
+                                            class="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-artisan-border text-artisan-brown hover:bg-artisan-cream font-semibold text-xs transition-colors"
                                         >
                                             <Edit3 class="w-3.5 h-3.5" aria-hidden="true" />
                                             <span>Atur</span>
@@ -505,15 +505,15 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
             aria-labelledby="product-modal-title"
             @click.self="closeProductModal"
         >
-            <div class="bg-white border border-[#EADBCE] rounded-xl w-full max-w-lg shadow-xl overflow-hidden">
-                <div class="px-5 py-4 border-b border-[#EADBCE] bg-[#FDF8F3] flex items-center justify-between">
-                    <h2 id="product-modal-title" class="font-serif text-lg font-bold text-[#5C3317]">
+            <div class="bg-white border border-artisan-border rounded-xl w-full max-w-lg shadow-xl overflow-hidden">
+                <div class="px-5 py-4 border-b border-artisan-border bg-artisan-cream flex items-center justify-between">
+                    <h2 id="product-modal-title" class="font-serif text-lg font-bold text-artisan-brown">
                         {{ editingProduct ? 'Ubah Varian Bolen' : 'Tambah Varian Bolen' }}
                     </h2>
                     <button
                         type="button"
                         @click="closeProductModal"
-                        class="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-md text-[#7A6F68] hover:text-[#5C3317] hover:bg-white"
+                        class="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-md text-artisan-muted hover:text-artisan-brown hover:bg-white"
                         aria-label="Tutup jendela varian"
                     >
                         <X class="w-5 h-5" aria-hidden="true" />
@@ -522,7 +522,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
 
                 <form @submit.prevent="submitProduct" class="p-5 space-y-4">
                     <div>
-                        <label for="prod-name" class="block text-xs font-semibold text-[#5C3317] mb-1.5">
+                        <label for="prod-name" class="block text-xs font-semibold text-artisan-brown mb-1.5">
                             Nama Varian Produk
                         </label>
                         <input
@@ -531,13 +531,13 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
                             type="text"
                             required
                             placeholder="Contoh: Bolen isi cokelat"
-                            class="w-full px-3.5 py-2.5 text-xs bg-[#FDF8F3]/50 border border-[#EADBCE] rounded-lg focus:bg-white"
+                            class="w-full px-3.5 py-2.5 text-xs bg-artisan-cream/50 border border-artisan-border rounded-lg focus:bg-white"
                         />
                         <p v-if="productForm.errors.name" class="text-rose-700 text-xs mt-1">{{ productForm.errors.name }}</p>
                     </div>
 
                     <div>
-                        <label for="prod-desc" class="block text-xs font-semibold text-[#5C3317] mb-1.5">
+                        <label for="prod-desc" class="block text-xs font-semibold text-artisan-brown mb-1.5">
                             Catatan Varian (Opsional)
                         </label>
                         <textarea
@@ -545,14 +545,14 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
                             v-model="productForm.description"
                             rows="2"
                             placeholder="Keterangan singkat isian atau tekstur"
-                            class="w-full px-3.5 py-2.5 text-xs bg-[#FDF8F3]/50 border border-[#EADBCE] rounded-lg focus:bg-white"
+                            class="w-full px-3.5 py-2.5 text-xs bg-artisan-cream/50 border border-artisan-border rounded-lg focus:bg-white"
                         ></textarea>
                         <p v-if="productForm.errors.description" class="text-rose-700 text-xs mt-1">{{ productForm.errors.description }}</p>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label for="prod-hpp" class="block text-xs font-semibold text-[#5C3317] mb-1.5">
+                            <label for="prod-hpp" class="block text-xs font-semibold text-artisan-brown mb-1.5">
                                 HPP Dasar per pcs (Rp)
                             </label>
                             <input
@@ -562,14 +562,14 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
                                 min="0"
                                 step="50"
                                 required
-                                class="w-full px-3.5 py-2.5 text-xs bg-[#FDF8F3]/50 border border-[#EADBCE] rounded-lg focus:bg-white"
+                                class="w-full px-3.5 py-2.5 text-xs bg-artisan-cream/50 border border-artisan-border rounded-lg focus:bg-white"
                             />
-                            <p class="text-[11px] text-[#7A6F68] mt-1">Dipakai untuk menghitung HPP paket campuran (mix).</p>
+                            <p class="text-[11px] text-artisan-muted mt-1">Dipakai untuk menghitung HPP paket campuran (mix).</p>
                             <p v-if="productForm.errors.base_hpp" class="text-rose-700 text-xs mt-1">{{ productForm.errors.base_hpp }}</p>
                         </div>
 
                         <div>
-                            <label for="prod-sort" class="block text-xs font-semibold text-[#5C3317] mb-1.5">
+                            <label for="prod-sort" class="block text-xs font-semibold text-artisan-brown mb-1.5">
                                 Urutan Tampil
                             </label>
                             <input
@@ -577,48 +577,48 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
                                 v-model.number="productForm.sort_order"
                                 type="number"
                                 min="0"
-                                class="w-full px-3.5 py-2.5 text-xs bg-[#FDF8F3]/50 border border-[#EADBCE] rounded-lg focus:bg-white"
+                                class="w-full px-3.5 py-2.5 text-xs bg-artisan-cream/50 border border-artisan-border rounded-lg focus:bg-white"
                             />
                         </div>
                     </div>
 
                     <div class="space-y-2.5 pt-1">
-                        <label for="prod-active" class="flex items-center gap-2.5 text-xs font-semibold text-[#5C3317]">
+                        <label for="prod-active" class="flex items-center gap-2.5 text-xs font-semibold text-artisan-brown">
                             <input
                                 id="prod-active"
                                 v-model="productForm.is_active"
                                 type="checkbox"
-                                class="w-4 h-4 rounded text-[#B35425] border-[#EADBCE]"
+                                class="w-4 h-4 rounded text-artisan-primary border-artisan-border"
                             />
                             <span>Varian aktif (dapat dipilih di POS dan Pre-Order)</span>
                         </label>
 
-                        <label v-if="editingProduct" for="prod-sync" class="flex items-start gap-2.5 text-xs text-[#5C3317]">
+                        <label v-if="editingProduct" for="prod-sync" class="flex items-start gap-2.5 text-xs text-artisan-brown">
                             <input
                                 id="prod-sync"
                                 v-model="productForm.sync_prices"
                                 type="checkbox"
-                                class="w-4 h-4 mt-0.5 rounded text-[#B35425] border-[#EADBCE]"
+                                class="w-4 h-4 mt-0.5 rounded text-artisan-primary border-artisan-border"
                             />
                             <span>
                                 <strong class="block">Sinkronkan ke semua harga paket varian ini</strong>
-                                <span class="text-[11px] text-[#7A6F68]">Hitung ulang HPP &amp; harga rekomendasi otomatis (harga manual tidak tertimpa).</span>
+                                <span class="text-[11px] text-artisan-muted">Hitung ulang HPP &amp; harga rekomendasi otomatis (harga manual tidak tertimpa).</span>
                             </span>
                         </label>
                     </div>
 
-                    <div class="pt-4 border-t border-[#EADBCE] flex justify-end gap-3">
+                    <div class="pt-4 border-t border-artisan-border flex justify-end gap-3">
                         <button
                             type="button"
                             @click="closeProductModal"
-                            class="min-h-[44px] px-4 py-2 text-xs font-semibold text-[#7A6F68] hover:text-[#5C3317]"
+                            class="min-h-11 px-4 py-2 text-xs font-semibold text-artisan-muted hover:text-artisan-brown"
                         >
                             Batal
                         </button>
                         <button
                             type="submit"
                             :disabled="productForm.processing"
-                            class="min-h-[44px] px-5 py-2.5 rounded-lg bg-[#B35425] hover:bg-[#99431A] text-white text-xs font-bold inline-flex items-center gap-2 disabled:opacity-60"
+                            class="min-h-11 px-5 py-2.5 rounded-lg bg-artisan-primary hover:bg-artisan-primary-hover text-white text-xs font-bold inline-flex items-center gap-2 disabled:opacity-60"
                         >
                             <Save class="w-4 h-4" aria-hidden="true" />
                             <span>{{ productForm.processing ? 'Menyimpan...' : 'Simpan Varian' }}</span>
@@ -637,15 +637,15 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
             aria-labelledby="package-modal-title"
             @click.self="closePackageModal"
         >
-            <div class="bg-white border border-[#EADBCE] rounded-xl w-full max-w-lg shadow-xl overflow-hidden max-h-[90vh] flex flex-col">
-                <div class="px-5 py-4 border-b border-[#EADBCE] bg-[#FDF8F3] flex items-center justify-between">
-                    <h2 id="package-modal-title" class="font-serif text-lg font-bold text-[#5C3317]">
+            <div class="bg-white border border-artisan-border rounded-xl w-full max-w-lg shadow-xl overflow-hidden max-h-[90vh] flex flex-col">
+                <div class="px-5 py-4 border-b border-artisan-border bg-artisan-cream flex items-center justify-between">
+                    <h2 id="package-modal-title" class="font-serif text-lg font-bold text-artisan-brown">
                         {{ editingPackage ? `Atur Paket: ${editingPackage.name}` : 'Tambah Ukuran Paket' }}
                     </h2>
                     <button
                         type="button"
                         @click="closePackageModal"
-                        class="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-md text-[#7A6F68] hover:text-[#5C3317] hover:bg-white"
+                        class="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-md text-artisan-muted hover:text-artisan-brown hover:bg-white"
                         aria-label="Tutup jendela paket"
                     >
                         <X class="w-5 h-5" aria-hidden="true" />
@@ -655,7 +655,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
                 <form @submit.prevent="submitPackage" class="p-5 space-y-4 overflow-y-auto">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label for="pkg-name" class="block text-xs font-semibold text-[#5C3317] mb-1.5">
+                            <label for="pkg-name" class="block text-xs font-semibold text-artisan-brown mb-1.5">
                                 Nama Paket
                             </label>
                             <input
@@ -664,13 +664,13 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
                                 type="text"
                                 required
                                 placeholder="Contoh: Isi 12"
-                                class="w-full px-3.5 py-2.5 text-xs bg-[#FDF8F3]/50 border border-[#EADBCE] rounded-lg focus:bg-white"
+                                class="w-full px-3.5 py-2.5 text-xs bg-artisan-cream/50 border border-artisan-border rounded-lg focus:bg-white"
                             />
                             <p v-if="packageForm.errors.name" class="text-rose-700 text-xs mt-1">{{ packageForm.errors.name }}</p>
                         </div>
 
                         <div>
-                            <label for="pkg-qty" class="block text-xs font-semibold text-[#5C3317] mb-1.5">
+                            <label for="pkg-qty" class="block text-xs font-semibold text-artisan-brown mb-1.5">
                                 Jumlah Isi (pcs)
                             </label>
                             <input
@@ -681,7 +681,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
                                 max="100"
                                 required
                                 :disabled="Boolean(editingPackage)"
-                                class="w-full px-3.5 py-2.5 text-xs bg-[#FDF8F3]/50 border border-[#EADBCE] rounded-lg focus:bg-white disabled:opacity-60"
+                                class="w-full px-3.5 py-2.5 text-xs bg-artisan-cream/50 border border-artisan-border rounded-lg focus:bg-white disabled:opacity-60"
                             />
                             <p v-if="isPackOfFour" class="text-rose-700 text-xs mt-1 flex items-center gap-1 font-semibold">
                                 <AlertCircle class="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -693,7 +693,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label for="pkg-pack-cost" class="block text-xs font-semibold text-[#5C3317] mb-1.5">
+                            <label for="pkg-pack-cost" class="block text-xs font-semibold text-artisan-brown mb-1.5">
                                 Biaya Kemasan Default (Rp)
                             </label>
                             <input
@@ -703,12 +703,12 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
                                 min="0"
                                 step="50"
                                 required
-                                class="w-full px-3.5 py-2.5 text-xs bg-[#FDF8F3]/50 border border-[#EADBCE] rounded-lg focus:bg-white"
+                                class="w-full px-3.5 py-2.5 text-xs bg-artisan-cream/50 border border-artisan-border rounded-lg focus:bg-white"
                             />
                         </div>
 
                         <div>
-                            <label for="pkg-add-cost" class="block text-xs font-semibold text-[#5C3317] mb-1.5">
+                            <label for="pkg-add-cost" class="block text-xs font-semibold text-artisan-brown mb-1.5">
                                 Biaya Tambahan Default (Rp)
                             </label>
                             <input
@@ -718,25 +718,25 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
                                 min="0"
                                 step="50"
                                 required
-                                class="w-full px-3.5 py-2.5 text-xs bg-[#FDF8F3]/50 border border-[#EADBCE] rounded-lg focus:bg-white"
+                                class="w-full px-3.5 py-2.5 text-xs bg-artisan-cream/50 border border-artisan-border rounded-lg focus:bg-white"
                             />
                         </div>
                     </div>
 
-                    <div v-if="Number(packageForm.quantity) > 1" class="p-4 rounded-lg bg-[#FDF8F3] border border-[#EADBCE] space-y-3">
-                        <label for="pkg-allow-mix" class="flex items-center gap-2.5 text-xs font-bold text-[#5C3317]">
+                    <div v-if="Number(packageForm.quantity) > 1" class="p-4 rounded-lg bg-artisan-cream border border-artisan-border space-y-3">
+                        <label for="pkg-allow-mix" class="flex items-center gap-2.5 text-xs font-bold text-artisan-brown">
                             <input
                                 id="pkg-allow-mix"
                                 v-model="packageForm.allow_mix"
                                 type="checkbox"
-                                class="w-4 h-4 rounded text-[#B35425] border-[#EADBCE]"
+                                class="w-4 h-4 rounded text-artisan-primary border-artisan-border"
                             />
                             <span>Izinkan Paket Campuran Rasa (Mix)</span>
                         </label>
 
-                        <div v-if="packageForm.allow_mix" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-[#EADBCE]">
+                        <div v-if="packageForm.allow_mix" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-artisan-border">
                             <div>
-                                <label for="pkg-mix-margin" class="block text-xs font-semibold text-[#5C3317] mb-1">
+                                <label for="pkg-mix-margin" class="block text-xs font-semibold text-artisan-brown mb-1">
                                     Target Margin Mix (%)
                                 </label>
                                 <input
@@ -746,11 +746,11 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
                                     min="0"
                                     max="95"
                                     step="0.5"
-                                    class="w-full px-3 py-2 text-xs bg-white border border-[#EADBCE] rounded-lg"
+                                    class="w-full px-3 py-2 text-xs bg-white border border-artisan-border rounded-lg"
                                 />
                             </div>
                             <div>
-                                <label for="pkg-mix-price" class="block text-xs font-semibold text-[#5C3317] mb-1">
+                                <label for="pkg-mix-price" class="block text-xs font-semibold text-artisan-brown mb-1">
                                     Harga Jual Paket Mix (Rp)
                                 </label>
                                 <input
@@ -760,34 +760,34 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
                                     min="0"
                                     step="100"
                                     placeholder="Kosongkan jika belum ada"
-                                    class="w-full px-3 py-2 text-xs bg-white border border-[#EADBCE] rounded-lg"
+                                    class="w-full px-3 py-2 text-xs bg-white border border-artisan-border rounded-lg"
                                 />
                             </div>
                         </div>
                     </div>
 
-                    <label for="pkg-active" class="flex items-center gap-2.5 text-xs font-semibold text-[#5C3317]">
+                    <label for="pkg-active" class="flex items-center gap-2.5 text-xs font-semibold text-artisan-brown">
                         <input
                             id="pkg-active"
                             v-model="packageForm.is_active"
                             type="checkbox"
-                            class="w-4 h-4 rounded text-[#B35425] border-[#EADBCE]"
+                            class="w-4 h-4 rounded text-artisan-primary border-artisan-border"
                         />
                         <span>Ukuran paket aktif digunakan</span>
                     </label>
 
-                    <div class="pt-4 border-t border-[#EADBCE] flex justify-end gap-3">
+                    <div class="pt-4 border-t border-artisan-border flex justify-end gap-3">
                         <button
                             type="button"
                             @click="closePackageModal"
-                            class="min-h-[44px] px-4 py-2 text-xs font-semibold text-[#7A6F68] hover:text-[#5C3317]"
+                            class="min-h-11 px-4 py-2 text-xs font-semibold text-artisan-muted hover:text-artisan-brown"
                         >
                             Batal
                         </button>
                         <button
                             type="submit"
                             :disabled="packageForm.processing || isPackOfFour"
-                            class="min-h-[44px] px-5 py-2.5 rounded-lg bg-[#B35425] hover:bg-[#99431A] text-white text-xs font-bold inline-flex items-center gap-2 disabled:opacity-60"
+                            class="min-h-11 px-5 py-2.5 rounded-lg bg-artisan-primary hover:bg-artisan-primary-hover text-white text-xs font-bold inline-flex items-center gap-2 disabled:opacity-60"
                         >
                             <Save class="w-4 h-4" aria-hidden="true" />
                             <span>{{ packageForm.processing ? 'Menyimpan...' : 'Simpan Paket' }}</span>

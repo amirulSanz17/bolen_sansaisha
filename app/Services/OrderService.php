@@ -12,14 +12,18 @@ use App\Models\Product;
 use App\Models\ProductPackage;
 use App\Models\ProductPrice;
 use App\Models\User;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use InvalidArgumentException;
 
 class OrderService
 {
     public function __construct(
         private readonly HppCalculatorService $hppCalculator,
-        private readonly ActivityLogService $activityLog
+        private readonly ActivityLogService $activityLog,
+        private readonly PaymentService $paymentService,
+        private readonly InternalNotificationService $internalNotifications
     ) {}
 
     /**
@@ -50,7 +54,7 @@ class OrderService
      */
     public function createOrder(User $actor, array $data): Order
     {
-        return DB::transaction(function () use ($actor, $data): Order {
+        $order = DB::transaction(function () use ($actor, $data): Order {
             $type = $data['type'];
             $orderDate = $data['order_date'] ?? now()->toDateString();
             $deliveryDate = $type === 'pos' ? $orderDate : ($data['delivery_date'] ?? null);
@@ -232,8 +236,23 @@ class OrderService
                 ['type' => $type, 'total_amount' => $totalAmount]
             );
 
-            return $order->load(['customer', 'items.mixItems', 'delivery', 'statusHistories.user']);
+            if (preg_match('/[1-9]/', (string) ($data['initial_payment_amount'] ?? '0')) === 1) {
+                $this->paymentService->recordPayment($actor, $order, [
+                    'transaction_type' => 'payment',
+                    'amount' => $data['initial_payment_amount'],
+                    'payment_method' => $data['initial_payment_method'],
+                    'payment_date' => now()->toDateString(),
+                ], 'initial_payment_amount');
+            }
+
+            return $order->fresh(['customer', 'items.mixItems', 'delivery', 'statusHistories.user', 'payments.user']);
         });
+
+        DB::afterCommit(function () use ($order): void {
+            $this->runNotificationSafely('order_created', $order->id);
+        });
+
+        return $order;
     }
 
     /**
@@ -241,7 +260,7 @@ class OrderService
      */
     public function updateOrderStatus(User $actor, Order $order, string $newStatus, ?string $notes = null): Order
     {
-        return DB::transaction(function () use ($actor, $order, $newStatus, $notes): Order {
+        $updatedOrder = DB::transaction(function () use ($actor, $order, $newStatus, $notes): Order {
             if (! in_array($newStatus, Order::STATUSES, true)) {
                 throw new InvalidArgumentException('Status pesanan tidak valid.');
             }
@@ -287,6 +306,14 @@ class OrderService
 
             return $order->fresh(['customer', 'items.mixItems', 'delivery', 'statusHistories.user']);
         });
+
+        if ($updatedOrder->status === 'siap' || $updatedOrder->delivery?->delivery_status === 'siap') {
+            DB::afterCommit(function () use ($updatedOrder): void {
+                $this->runNotificationSafely('ready_for_pickup', $updatedOrder->id);
+            });
+        }
+
+        return $updatedOrder;
     }
 
     /**
@@ -294,7 +321,7 @@ class OrderService
      */
     public function updateDelivery(User $actor, Order $order, array $data): Delivery
     {
-        return DB::transaction(function () use ($actor, $order, $data): Delivery {
+        $delivery = DB::transaction(function () use ($actor, $order, $data): Delivery {
             $delivery = $order->delivery ?? Delivery::create([
                 'order_id' => $order->id,
                 'delivery_method' => 'pickup',
@@ -334,6 +361,33 @@ class OrderService
 
             return $delivery;
         });
+
+        if ($delivery->delivery_status === 'siap') {
+            DB::afterCommit(function () use ($order): void {
+                $this->runNotificationSafely('ready_for_pickup', $order->id);
+            });
+        }
+
+        return $delivery;
+    }
+
+    private function runNotificationSafely(string $event, int $orderId): void
+    {
+        try {
+            if ($event === 'order_created') {
+                $this->internalNotifications->recordOrderCreated($orderId);
+
+                return;
+            }
+
+            $this->internalNotifications->recordReadyForPickup($orderId);
+        } catch (QueryException $exception) {
+            Log::error('Operational notification failed after the order transaction committed.', [
+                'event' => $event,
+                'order_id' => $orderId,
+                'exception' => $exception,
+            ]);
+        }
     }
 
     /**

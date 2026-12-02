@@ -9,7 +9,7 @@ const props = defineProps<{
 const config = computed(() => {
     if (props.kind === 'type') {
         return props.value === 'pos'
-            ? { label: 'POS Langsung', classes: 'bg-[#F4E9DF] text-[#5C3317] border-[#EADBCE]' }
+            ? { label: 'POS Langsung', classes: 'bg-artisan-surface-soft text-artisan-brown border-artisan-border' }
             : { label: 'Pre-Order (PO)', classes: 'bg-sky-50 text-sky-900 border-sky-200' };
     }
 

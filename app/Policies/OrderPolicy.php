@@ -31,4 +31,9 @@ class OrderPolicy
     {
         return $user->is_active && in_array($user->role, ['owner', 'staff'], true);
     }
+
+    public function recordPayment(User $user, Order $order): bool
+    {
+        return $user->is_active && in_array($user->role, ['owner', 'staff'], true);
+    }
 }

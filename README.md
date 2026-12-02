@@ -1,58 +1,124 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Sistem Manajemen Bolen Sansaisha
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi web internal untuk membantu tim Bolen Sansaisha mengelola penjualan, pesanan, pembayaran, dan kegiatan operasional dalam satu sistem. Aplikasi menyediakan akses terpisah untuk Owner dan Staff.
 
-## About Laravel
+## Daftar Isi
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- [Fitur](#fitur)
+- [Teknologi](#teknologi)
+- [Persyaratan](#persyaratan)
+- [Instalasi Lokal](#instalasi-lokal)
+- [Akun Pengembangan](#akun-pengembangan)
+- [Pengujian dan Build](#pengujian-dan-build)
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Fitur
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- **POS dan Pre-Order:** pencatatan penjualan langsung dan pesanan terjadwal.
+- **Katalog dan harga:** pengelolaan varian, paket, HPP, harga jual, dan margin.
+- **Paket campuran:** pencatatan komposisi produk dalam satu paket.
+- **Pelanggan dan penyerahan:** direktori pelanggan, kalender pesanan, alamat, serta status penyerahan.
+- **Pembayaran:** pencatatan DP, pelunasan, metode pembayaran, refund, piutang, dan struk.
+- **Operasional:** pencatatan pengeluaran, kategori pengeluaran, serta laporan operasional.
+- **Notifikasi internal:** pengingat pesanan dan pemberitahuan transaksi untuk Owner dan Staff aktif.
+- **Manajemen akses:** pengelolaan akun Staff oleh Owner dan pembatasan fitur berdasarkan peran.
 
-## Learning Laravel
+## Teknologi
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+| Area | Teknologi |
+|---|---|
+| Backend | PHP 8.3+, Laravel 13 |
+| Frontend | Vue 3, TypeScript, Inertia.js 3 |
+| Styling dan bundling | Tailwind CSS 4, Vite 8 |
+| Database | MySQL |
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Persyaratan
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+Pastikan perangkat pengembangan memiliki:
 
-## Agentic Development
+- PHP 8.3 atau lebih baru dengan ekstensi yang dibutuhkan Laravel
+- Composer
+- Node.js dan npm
+- MySQL
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+Contoh langkah di bawah menggunakan Windows PowerShell dan Laragon. Pastikan layanan MySQL Laragon aktif sebelum menjalankan migrasi.
 
-```bash
-composer require laravel/boost --dev
+## Instalasi Lokal
 
-php artisan boost:install
+### 1. Pasang dependensi dan siapkan environment
+
+Dari direktori proyek, jalankan:
+
+```powershell
+composer install
+Copy-Item .env.example .env
+php artisan key:generate
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+### 2. Buat database MySQL
 
-## Contributing
+Buat database kosong bernama `bolen_sansaisha` melalui phpMyAdmin, HeidiSQL, atau MySQL client. Contoh SQL:
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```sql
+CREATE DATABASE bolen_sansaisha
+    CHARACTER SET utf8mb4
+    COLLATE utf8mb4_unicode_ci;
+```
 
-## Code of Conduct
+### 3. Atur koneksi database
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Buka `.env` dan gunakan konfigurasi MySQL berikut. Sesuaikan nama pengguna dan kata sandi dengan konfigurasi MySQL lokal:
 
-## Security Vulnerabilities
+```dotenv
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=bolen_sansaisha
+DB_USERNAME=root
+DB_PASSWORD=
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### 4. Migrasikan database dan siapkan frontend
 
-## License
+```powershell
+php artisan migrate --seed
+npm install
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### 5. Jalankan aplikasi
+
+```powershell
+composer run dev
+```
+
+Perintah tersebut menjalankan proses pengembangan yang dikonfigurasi proyek. Untuk membuat bundle frontend produksi:
+
+```powershell
+npm run build
+```
+
+## Akun Pengembangan
+
+Seeder menyediakan akun lokal berikut:
+
+| Peran | Email | Kata sandi |
+|---|---|---|
+| Owner | `owner@bolensansaisha.com` | `password123` |
+| Staff | `staff@bolensansaisha.com` | `password123` |
+
+Akun dan kata sandi tersebut hanya untuk pengembangan lokal. Ganti kredensial sebelum aplikasi digunakan di lingkungan bersama atau produksi.
+
+Seeder juga menambahkan lima varian Bolen beserta paket Satuan, Isi 5, Isi 6, Isi 8, dan Isi 10. Nilai HPP dan harga jual awal belum dikonfigurasi, sehingga Owner perlu mengaturnya sebelum transaksi penjualan.
+
+## Pengujian dan Build
+
+Jalankan pengujian backend dengan:
+
+```powershell
+php artisan test
+```
+
+Bangun aset frontend untuk produksi dengan:
+
+```powershell
+npm run build
+```

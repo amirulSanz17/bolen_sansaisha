@@ -48,6 +48,28 @@ class HandleInertiaRequests extends Middleware
                     'is_active' => $user->is_active,
                 ] : null,
             ],
+            'notificationSummary' => fn (): array => $user ? [
+                'unread_count' => $user->unreadInternalNotifications()->count(),
+                'recent' => $user->internalNotifications()
+                    ->orderByDesc('created_at')
+                    ->orderByDesc('id')
+                    ->limit(5)
+                    ->get(['id', 'order_id', 'event_type', 'title', 'summary', 'priority', 'read_at', 'created_at'])
+                    ->map(fn ($notification): array => [
+                        'id' => $notification->id,
+                        'event_type' => $notification->event_type,
+                        'title' => $notification->title,
+                        'summary' => $notification->summary,
+                        'priority' => $notification->priority,
+                        'read_at' => $notification->read_at?->toIso8601String(),
+                        'created_at' => $notification->created_at->toIso8601String(),
+                        'order_url' => $notification->order_id ? route('orders.show', $notification->order_id) : null,
+                    ])
+                    ->all(),
+            ] : [
+                'unread_count' => 0,
+                'recent' => [],
+            ],
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),
