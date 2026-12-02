@@ -85,13 +85,13 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
         aria-labelledby="mix-modal-title"
         @click.self="emit('close')"
     >
-        <div class="bg-white border border-[#EADBCE] rounded-xl w-full max-w-lg shadow-xl overflow-hidden max-h-[90vh] flex flex-col">
-            <div class="px-5 py-4 border-b border-[#EADBCE] bg-[#FDF8F3] flex items-center justify-between gap-3">
+        <div class="bg-white border border-artisan-border rounded-xl w-full max-w-lg shadow-xl overflow-hidden max-h-[90vh] flex flex-col">
+            <div class="px-5 py-4 border-b border-artisan-border bg-artisan-cream flex items-center justify-between gap-3">
                 <div>
-                    <h2 id="mix-modal-title" class="font-serif text-lg font-bold text-[#5C3317]">
+                    <h2 id="mix-modal-title" class="font-serif text-lg font-bold text-artisan-brown">
                         Pilih Komposisi Paket Mix ({{ pkg.name }})
                     </h2>
-                    <p class="text-xs text-[#7A6F68] mt-0.5">
+                    <p class="text-xs text-artisan-muted mt-0.5">
                         Harga paket:
                         <strong>{{ pkg.mix_selling_price ? formatRupiahExact(pkg.mix_selling_price) : 'Belum diatur' }}</strong>
                     </p>
@@ -99,7 +99,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
                 <button
                     type="button"
                     @click="emit('close')"
-                    class="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-md text-[#7A6F68] hover:text-[#5C3317] hover:bg-white"
+                    class="min-h-11 min-w-11 inline-flex items-center justify-center rounded-md text-artisan-muted hover:text-artisan-brown hover:bg-white"
                     aria-label="Tutup jendela komposisi campuran"
                 >
                     <X class="w-5 h-5" aria-hidden="true" />
@@ -129,20 +129,20 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
                     <span class="font-bold">{{ totalSelected }} / {{ targetSize }}</span>
                 </div>
 
-                <div class="divide-y divide-[#EADBCE] border border-[#EADBCE] rounded-xl overflow-hidden">
+                <div class="divide-y divide-artisan-border border border-artisan-border rounded-xl overflow-hidden">
                     <div
                         v-for="prod in products"
                         :key="prod.id"
                         class="p-3 flex items-center justify-between gap-3 bg-white"
                     >
-                        <span class="text-xs sm:text-sm font-bold text-[#5C3317]">{{ prod.name }}</span>
+                        <span class="text-xs sm:text-sm font-bold text-artisan-brown">{{ prod.name }}</span>
 
                         <div class="flex items-center gap-2 shrink-0">
                             <button
                                 type="button"
                                 @click="adjust(prod.id, -1)"
                                 :disabled="(quantities[prod.id] ?? 0) <= 0"
-                                class="min-w-[44px] min-h-[44px] rounded-lg border border-[#EADBCE] bg-[#FDF8F3] hover:bg-[#F4E9DF] text-[#5C3317] inline-flex items-center justify-center disabled:opacity-40"
+                                class="min-w-11 min-h-11 rounded-lg border border-artisan-border bg-artisan-cream hover:bg-artisan-surface-soft text-artisan-brown inline-flex items-center justify-center disabled:opacity-40"
                                 :aria-label="`Kurangi ${prod.name}`"
                             >
                                 <Minus class="w-4 h-4" aria-hidden="true" />
@@ -154,13 +154,13 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
                                 min="0"
                                 :max="targetSize"
                                 :aria-label="`Jumlah ${prod.name}`"
-                                class="w-14 min-h-[44px] text-center text-sm font-bold border border-[#EADBCE] rounded-lg bg-white"
+                                class="w-14 min-h-11 text-center text-sm font-bold border border-artisan-border rounded-lg bg-white"
                             />
 
                             <button
                                 type="button"
                                 @click="adjust(prod.id, 1)"
-                                class="min-w-[44px] min-h-[44px] rounded-lg border border-[#EADBCE] bg-[#FDF8F3] hover:bg-[#F4E9DF] text-[#5C3317] inline-flex items-center justify-center"
+                                class="min-w-11 min-h-11 rounded-lg border border-artisan-border bg-artisan-cream hover:bg-artisan-surface-soft text-artisan-brown inline-flex items-center justify-center"
                                 :aria-label="`Tambah ${prod.name}`"
                             >
                                 <Plus class="w-4 h-4" aria-hidden="true" />
@@ -170,7 +170,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
                 </div>
 
                 <div v-if="showNotesField">
-                    <label for="mix-change-notes" class="block text-xs font-semibold text-[#5C3317] mb-1.5">
+                    <label for="mix-change-notes" class="block text-xs font-semibold text-artisan-brown mb-1.5">
                         Alasan Perubahan Komposisi (Opsional)
                     </label>
                     <input
@@ -178,16 +178,16 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
                         v-model="changeNotes.text"
                         type="text"
                         placeholder="Contoh: Pelanggan minta tukar keju jadi cokelat"
-                        class="w-full px-3.5 py-2.5 text-xs bg-[#FDF8F3]/50 border border-[#EADBCE] rounded-lg focus:bg-white"
+                        class="w-full px-3.5 py-2.5 text-xs bg-artisan-cream/50 border border-artisan-border rounded-lg focus:bg-white"
                     />
                 </div>
             </div>
 
-            <div class="px-5 py-4 border-t border-[#EADBCE] bg-[#FDF8F3] flex justify-end gap-3">
+            <div class="px-5 py-4 border-t border-artisan-border bg-artisan-cream flex justify-end gap-3">
                 <button
                     type="button"
                     @click="emit('close')"
-                    class="min-h-[44px] px-4 py-2 text-xs font-semibold text-[#7A6F68] hover:text-[#5C3317]"
+                    class="min-h-11 px-4 py-2 text-xs font-semibold text-artisan-muted hover:text-artisan-brown"
                 >
                     Batal
                 </button>
@@ -195,7 +195,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
                     type="button"
                     @click="handleSubmit"
                     :disabled="!isExactMatch"
-                    class="min-h-[44px] px-5 py-2.5 rounded-lg bg-[#B35425] hover:bg-[#99431A] text-white text-xs font-bold inline-flex items-center gap-2 disabled:opacity-50"
+                    class="min-h-11 px-5 py-2.5 rounded-lg bg-artisan-primary hover:bg-artisan-primary-hover text-white text-xs font-bold inline-flex items-center gap-2 disabled:opacity-50"
                 >
                     <Save class="w-4 h-4" aria-hidden="true" />
                     <span>{{ confirmLabel || 'Tambahkan ke Pesanan' }}</span>

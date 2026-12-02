@@ -25,23 +25,23 @@ const submit = () => {
             <div class="flex items-center gap-3">
                 <Link
                     href="/owner/users"
-                    class="p-2 rounded-lg border border-[#EADBCE] bg-white text-[#7A6F68] hover:text-[#5C3317] hover:bg-[#FDF8F3] transition-colors"
+                    class="p-2 rounded-lg border border-artisan-border bg-white text-artisan-muted hover:text-artisan-brown hover:bg-artisan-cream transition-colors"
                     aria-label="Kembali ke daftar pengguna"
                 >
                     <ArrowLeft class="w-4 h-4" />
                 </Link>
                 <div>
-                    <h2 class="font-serif text-2xl font-bold text-[#5C3317]">Tambah Pengguna Baru</h2>
-                    <p class="text-xs text-[#7A6F68] mt-0.5">Buat akun untuk staf atau pemilik usaha baru.</p>
+                    <h2 class="font-serif text-2xl font-bold text-artisan-brown">Tambah Pengguna Baru</h2>
+                    <p class="text-xs text-artisan-muted mt-0.5">Buat akun untuk staf atau pemilik usaha baru.</p>
                 </div>
             </div>
 
             <!-- Form Card -->
-            <div class="bg-white border border-[#EADBCE] rounded-2xl p-6 sm:p-8 shadow-sm">
+            <div class="bg-white border border-artisan-border rounded-2xl p-6 sm:p-8 shadow-sm">
                 <form @submit.prevent="submit" class="space-y-5">
                     <!-- Name Field -->
                     <div>
-                        <label for="name" class="block text-xs font-semibold text-[#5C3317] mb-1.5">
+                        <label for="name" class="block text-xs font-semibold text-artisan-brown mb-1.5">
                             Nama Lengkap
                         </label>
                         <input
@@ -50,14 +50,14 @@ const submit = () => {
                             type="text"
                             required
                             placeholder="Contoh: Budi Santoso"
-                            class="w-full px-3.5 py-2.5 text-xs bg-[#FDF8F3]/50 border border-[#EADBCE] rounded-lg text-[#2C2420] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#C06030]"
+                            class="w-full px-3.5 py-2.5 text-xs bg-artisan-cream/50 border border-artisan-border rounded-lg text-artisan-text focus:bg-white focus:outline-none focus:ring-2 focus:ring-artisan-accent"
                         />
                         <p v-if="form.errors.name" class="text-rose-600 text-xs mt-1">{{ form.errors.name }}</p>
                     </div>
 
                     <!-- Email Field -->
                     <div>
-                        <label for="email" class="block text-xs font-semibold text-[#5C3317] mb-1.5">
+                        <label for="email" class="block text-xs font-semibold text-artisan-brown mb-1.5">
                             Alamat Email
                         </label>
                         <input
@@ -66,14 +66,14 @@ const submit = () => {
                             type="email"
                             required
                             placeholder="nama@bolensansaisha.com"
-                            class="w-full px-3.5 py-2.5 text-xs bg-[#FDF8F3]/50 border border-[#EADBCE] rounded-lg text-[#2C2420] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#C06030]"
+                            class="w-full px-3.5 py-2.5 text-xs bg-artisan-cream/50 border border-artisan-border rounded-lg text-artisan-text focus:bg-white focus:outline-none focus:ring-2 focus:ring-artisan-accent"
                         />
                         <p v-if="form.errors.email" class="text-rose-600 text-xs mt-1">{{ form.errors.email }}</p>
                     </div>
 
                     <!-- Password Field -->
                     <div>
-                        <label for="password" class="block text-xs font-semibold text-[#5C3317] mb-1.5">
+                        <label for="password" class="block text-xs font-semibold text-artisan-brown mb-1.5">
                             Kata Sandi (Password)
                         </label>
                         <input
@@ -82,50 +82,50 @@ const submit = () => {
                             type="password"
                             required
                             placeholder="Minimal 8 karakter"
-                            class="w-full px-3.5 py-2.5 text-xs bg-[#FDF8F3]/50 border border-[#EADBCE] rounded-lg text-[#2C2420] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#C06030]"
+                            class="w-full px-3.5 py-2.5 text-xs bg-artisan-cream/50 border border-artisan-border rounded-lg text-artisan-text focus:bg-white focus:outline-none focus:ring-2 focus:ring-artisan-accent"
                         />
                         <p v-if="form.errors.password" class="text-rose-600 text-xs mt-1">{{ form.errors.password }}</p>
                     </div>
 
                     <!-- Role Selection -->
                     <div>
-                        <label class="block text-xs font-semibold text-[#5C3317] mb-1.5">
+                        <label class="block text-xs font-semibold text-artisan-brown mb-1.5">
                             Peran Pengguna (Hak Akses)
                         </label>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <label 
                                 :class="[
                                     'p-3.5 rounded-lg border cursor-pointer transition-colors flex items-start gap-3',
-                                    form.role === 'staff' ? 'bg-[#F4E9DF] border-[#C06030]' : 'bg-[#FDF8F3]/40 border-[#EADBCE]'
+                                    form.role === 'staff' ? 'bg-artisan-surface-soft border-artisan-accent' : 'bg-artisan-cream/40 border-artisan-border'
                                 ]"
                             >
                                 <input
                                     v-model="form.role"
                                     type="radio"
                                     value="staff"
-                                    class="mt-0.5 text-[#C06030] focus:ring-[#C06030]"
+                                    class="mt-0.5 text-artisan-accent focus:ring-artisan-accent"
                                 />
                                 <div>
-                                    <span class="text-xs font-bold text-[#5C3317] block">Staf Operasional</span>
-                                    <span class="text-[11px] text-[#7A6F68] block mt-0.5">Membuat pesanan POS/PO, mencatat pembayaran, melihat kalender.</span>
+                                    <span class="text-xs font-bold text-artisan-brown block">Staf Operasional</span>
+                                    <span class="text-[11px] text-artisan-muted block mt-0.5">Membuat pesanan POS/PO, mencatat pembayaran, melihat kalender.</span>
                                 </div>
                             </label>
 
                             <label 
                                 :class="[
                                     'p-3.5 rounded-lg border cursor-pointer transition-colors flex items-start gap-3',
-                                    form.role === 'owner' ? 'bg-[#F4E9DF] border-[#C06030]' : 'bg-[#FDF8F3]/40 border-[#EADBCE]'
+                                    form.role === 'owner' ? 'bg-artisan-surface-soft border-artisan-accent' : 'bg-artisan-cream/40 border-artisan-border'
                                 ]"
                             >
                                 <input
                                     v-model="form.role"
                                     type="radio"
                                     value="owner"
-                                    class="mt-0.5 text-[#C06030] focus:ring-[#C06030]"
+                                    class="mt-0.5 text-artisan-accent focus:ring-artisan-accent"
                                 />
                                 <div>
-                                    <span class="text-xs font-bold text-[#5C3317] block">Pemilik (Owner)</span>
-                                    <span class="text-[11px] text-[#7A6F68] block mt-0.5">Akses penuh: kelola produk, harga, HPP, laporan keuangan, dan staf.</span>
+                                    <span class="text-xs font-bold text-artisan-brown block">Pemilik (Owner)</span>
+                                    <span class="text-[11px] text-artisan-muted block mt-0.5">Akses penuh: kelola produk, harga, HPP, laporan keuangan, dan staf.</span>
                                 </div>
                             </label>
                         </div>
@@ -137,27 +137,27 @@ const submit = () => {
                             <input
                                 v-model="form.is_active"
                                 type="checkbox"
-                                class="w-4 h-4 rounded text-[#C06030] border-[#EADBCE] focus:ring-[#C06030]"
+                                class="w-4 h-4 rounded text-artisan-accent border-artisan-border focus:ring-artisan-accent"
                             />
                             <div>
-                                <span class="text-xs font-semibold text-[#5C3317] block">Akun Aktif</span>
-                                <span class="text-[11px] text-[#7A6F68] block">Pengguna dapat langsung login ke dalam sistem.</span>
+                                <span class="text-xs font-semibold text-artisan-brown block">Akun Aktif</span>
+                                <span class="text-[11px] text-artisan-muted block">Pengguna dapat langsung login ke dalam sistem.</span>
                             </div>
                         </label>
                     </div>
 
                     <!-- Actions -->
-                    <div class="pt-4 border-t border-[#EADBCE] flex items-center justify-end gap-3">
+                    <div class="pt-4 border-t border-artisan-border flex items-center justify-end gap-3">
                         <Link
                             href="/owner/users"
-                            class="px-4 py-2 text-xs font-semibold text-[#7A6F68] hover:text-[#5C3317]"
+                            class="px-4 py-2 text-xs font-semibold text-artisan-muted hover:text-artisan-brown"
                         >
                             Batal
                         </Link>
                         <button
                             type="submit"
                             :disabled="form.processing"
-                            class="px-5 py-2.5 rounded-lg bg-[#C06030] hover:bg-[#A74E24] text-white text-xs font-bold flex items-center gap-2 transition-colors shadow-xs disabled:opacity-60 cursor-pointer"
+                            class="px-5 py-2.5 rounded-lg bg-artisan-accent hover:bg-artisan-accent-hover text-white text-xs font-bold flex items-center gap-2 transition-colors shadow-xs disabled:opacity-60 cursor-pointer"
                         >
                             <Save class="w-4 h-4" />
                             <span>{{ form.processing ? 'Menyimpan...' : 'Simpan Pengguna' }}</span>

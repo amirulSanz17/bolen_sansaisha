@@ -12,11 +12,30 @@
     /* #B35425 with white text yields 4.99:1 (WCAG AA pass); #99431A hover yields 6.46:1 */
     --color-artisan-primary: #B35425;
     --color-artisan-primary-hover: #99431A;
+    --color-artisan-primary-deep: #7D3514;
+    --color-artisan-accent: #C06030;
+    --color-artisan-accent-hover: #A74E24;
     --color-artisan-brown: #5C3317;
+    --color-artisan-brown-deep: #44250F;
+    --color-artisan-brown-medium: #713F1C;
     --color-artisan-amber: #E8A020;
     --color-artisan-text: #2C2420;
+    --color-artisan-text-soft: #342B26;
     --color-artisan-muted: #7A6F68;
+    --color-artisan-muted-deep: #5C514B;
+    --color-artisan-muted-strong: #655A54;
+    --color-artisan-muted-contrast: #6B5E56;
     --color-artisan-border: #EADBCE;
+    --color-artisan-border-strong: #8A7465;
+    --color-artisan-border-muted: #BDAA9A;
+    --color-artisan-border-accent: #C98A68;
+    --color-artisan-border-soft: #CDB7A5;
+    --color-artisan-border-warm: #CDBBAE;
+    --color-artisan-border-warm-light: #D7B99F;
+    --color-artisan-border-light: #EFE4DB;
+    --color-artisan-surface-border: #F1E7DE;
+    --color-artisan-surface-soft: #F4E9DF;
+    --color-artisan-surface-muted: #F5F0EB;
 }
 
 @layer base {

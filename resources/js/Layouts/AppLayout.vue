@@ -80,16 +80,16 @@ onUnmounted(() => {
 </script>
 
 <template>
-    <div class="min-h-screen bg-[#FDF8F3] text-[#2C2420] flex flex-col lg:flex-row">
+    <div class="min-h-screen bg-artisan-cream text-artisan-text flex flex-col lg:flex-row">
         <!-- Mobile Header Bar -->
-        <header class="lg:hidden bg-white border-b border-[#EADBCE] px-4 py-2.5 flex items-center justify-between sticky top-0 z-30">
+        <header class="lg:hidden bg-white border-b border-artisan-border px-4 py-2.5 flex items-center justify-between sticky top-0 z-30">
             <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-lg bg-[#B35425] text-white font-bold flex items-center justify-center text-sm shadow-xs">
+                <div class="w-9 h-9 rounded-lg bg-artisan-primary text-white font-bold flex items-center justify-center text-sm shadow-xs">
                     BS
                 </div>
                 <div>
-                    <span class="font-serif font-bold text-sm text-[#5C3317] block leading-tight">Bolen Sansaisha</span>
-                    <span class="text-[11px] text-[#7A6F68] font-medium block">Sistem Manajemen</span>
+                    <span class="font-serif font-bold text-sm text-artisan-brown block leading-tight">Bolen Sansaisha</span>
+                    <span class="text-[11px] text-artisan-muted font-medium block">Sistem Manajemen</span>
                 </div>
             </div>
 
@@ -101,7 +101,7 @@ onUnmounted(() => {
                     @click="mobileMenuOpen = !mobileMenuOpen"
                     :aria-expanded="mobileMenuOpen"
                     aria-controls="primary-navigation"
-                    class="min-h-[44px] min-w-[44px] px-3 rounded-md text-[#5C3317] hover:bg-[#FDF8F3] border border-[#EADBCE] inline-flex items-center gap-1.5 text-xs font-semibold"
+                    class="min-h-11 min-w-11 px-3 rounded-md text-artisan-brown hover:bg-artisan-cream border border-artisan-border inline-flex items-center gap-1.5 text-xs font-semibold"
                     :aria-label="mobileMenuOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'"
                 >
                     <Menu v-if="!mobileMenuOpen" class="w-5 h-5" aria-hidden="true" />
@@ -116,7 +116,7 @@ onUnmounted(() => {
             ref="sidebar"
             id="primary-navigation"
             :class="[
-                'fixed inset-y-0 left-0 z-40 w-64 bg-white border-r border-[#EADBCE] flex flex-col justify-between transition-transform duration-200 ease-in-out lg:static lg:translate-x-0',
+                'fixed inset-y-0 left-0 z-40 w-64 bg-white border-r border-artisan-border flex flex-col justify-between transition-transform duration-200 ease-in-out lg:static lg:translate-x-0',
                 mobileMenuOpen ? 'translate-x-0 shadow-xl' : '-translate-x-full'
             ]"
             :inert="!isDesktop && !mobileMenuOpen"
@@ -124,27 +124,27 @@ onUnmounted(() => {
         >
             <div class="overflow-y-auto">
                 <!-- Brand Header -->
-                <div class="p-5 border-b border-[#EADBCE] hidden lg:flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-lg bg-[#B35425] text-white font-bold flex items-center justify-center text-base shadow-sm">
+                <div class="p-5 border-b border-artisan-border hidden lg:flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-lg bg-artisan-primary text-white font-bold flex items-center justify-center text-base shadow-sm">
                         BS
                     </div>
                     <div>
-                        <p class="font-serif font-bold text-base text-[#5C3317] leading-tight">Bolen Sansaisha</p>
-                        <p class="text-xs text-[#7A6F68] font-medium">Sistem Manajemen Usaha</p>
+                        <p class="font-serif font-bold text-base text-artisan-brown leading-tight">Bolen Sansaisha</p>
+                        <p class="text-xs text-artisan-muted font-medium">Sistem Manajemen Usaha</p>
                     </div>
                 </div>
 
                 <!-- User Profile Summary -->
-                <div class="p-3.5 mx-3 my-3 rounded-lg bg-[#FDF8F3] border border-[#EADBCE]">
+                <div class="p-3.5 mx-3 my-3 rounded-lg bg-artisan-cream border border-artisan-border">
                     <div class="flex items-center gap-2.5">
-                        <div class="w-9 h-9 rounded-full bg-[#EADBCE] text-[#5C3317] font-semibold flex items-center justify-center text-xs shrink-0">
+                        <div class="w-9 h-9 rounded-full bg-artisan-border text-artisan-brown font-semibold flex items-center justify-center text-xs shrink-0">
                             {{ user?.name ? user.name.slice(0, 2).toUpperCase() : 'US' }}
                         </div>
                         <div class="flex-1 min-w-0">
-                            <p class="text-xs font-bold text-[#5C3317] truncate">{{ user?.name }}</p>
+                            <p class="text-xs font-bold text-artisan-brown truncate">{{ user?.name }}</p>
                             <span
                                 v-if="user?.role === 'owner'"
-                                class="inline-flex items-center gap-1 mt-0.5 px-2 py-0.5 rounded text-[10px] font-bold bg-[#F4E9DF] text-[#99431A] border border-[#EADBCE]"
+                                class="inline-flex items-center gap-1 mt-0.5 px-2 py-0.5 rounded text-[10px] font-bold bg-artisan-surface-soft text-artisan-primary-hover border border-artisan-border"
                             >
                                 <ShieldCheck class="w-3 h-3" aria-hidden="true" />
                                 PEMILIK (OWNER)
@@ -162,7 +162,7 @@ onUnmounted(() => {
 
                 <!-- Navigation Links -->
                 <nav class="px-3 py-2 space-y-1">
-                    <div class="px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#7A6F68]">
+                    <div class="px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-artisan-muted">
                         Operasional Harian
                     </div>
 
@@ -170,10 +170,10 @@ onUnmounted(() => {
                         href="/dashboard"
                         @click="closeMobileMenu"
                         :class="[
-                            'min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-md text-xs font-semibold transition-colors',
+                            'min-h-11 flex items-center gap-3 px-3 py-2.5 rounded-md text-xs font-semibold transition-colors',
                             $page.url === '/dashboard'
-                                ? 'bg-[#B35425] text-white shadow-xs'
-                                : 'text-[#5C3317] hover:bg-[#FDF8F3]'
+                                ? 'bg-artisan-primary text-white shadow-xs'
+                                : 'text-artisan-brown hover:bg-artisan-cream'
                         ]"
                     >
                         <LayoutDashboard class="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -184,10 +184,10 @@ onUnmounted(() => {
                         href="/pos"
                         @click="closeMobileMenu"
                         :class="[
-                            'min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-md text-xs font-semibold transition-colors',
+                            'min-h-11 flex items-center gap-3 px-3 py-2.5 rounded-md text-xs font-semibold transition-colors',
                             $page.url.startsWith('/pos')
-                                ? 'bg-[#B35425] text-white shadow-xs'
-                                : 'text-[#5C3317] hover:bg-[#FDF8F3]'
+                                ? 'bg-artisan-primary text-white shadow-xs'
+                                : 'text-artisan-brown hover:bg-artisan-cream'
                         ]"
                     >
                         <ShoppingBag class="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -198,10 +198,10 @@ onUnmounted(() => {
                         href="/orders"
                         @click="closeMobileMenu"
                         :class="[
-                            'min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-md text-xs font-semibold transition-colors',
+                            'min-h-11 flex items-center gap-3 px-3 py-2.5 rounded-md text-xs font-semibold transition-colors',
                             $page.url.startsWith('/orders')
-                                ? 'bg-[#B35425] text-white shadow-xs'
-                                : 'text-[#5C3317] hover:bg-[#FDF8F3]'
+                                ? 'bg-artisan-primary text-white shadow-xs'
+                                : 'text-artisan-brown hover:bg-artisan-cream'
                         ]"
                     >
                         <ClipboardList class="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -212,10 +212,10 @@ onUnmounted(() => {
                         href="/calendar"
                         @click="closeMobileMenu"
                         :class="[
-                            'min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-md text-xs font-semibold transition-colors',
+                            'min-h-11 flex items-center gap-3 px-3 py-2.5 rounded-md text-xs font-semibold transition-colors',
                             $page.url.startsWith('/calendar')
-                                ? 'bg-[#B35425] text-white shadow-xs'
-                                : 'text-[#5C3317] hover:bg-[#FDF8F3]'
+                                ? 'bg-artisan-primary text-white shadow-xs'
+                                : 'text-artisan-brown hover:bg-artisan-cream'
                         ]"
                     >
                         <CalendarDays class="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -226,10 +226,10 @@ onUnmounted(() => {
                         href="/receivables"
                         @click="closeMobileMenu"
                         :class="[
-                            'min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-md text-xs font-semibold transition-colors',
+                            'min-h-11 flex items-center gap-3 px-3 py-2.5 rounded-md text-xs font-semibold transition-colors',
                             $page.url.startsWith('/receivables')
-                                ? 'bg-[#B35425] text-white shadow-xs'
-                                : 'text-[#5C3317] hover:bg-[#FDF8F3]'
+                                ? 'bg-artisan-primary text-white shadow-xs'
+                                : 'text-artisan-brown hover:bg-artisan-cream'
                         ]"
                     >
                         <Banknote class="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -240,10 +240,10 @@ onUnmounted(() => {
                         href="/customers"
                         @click="closeMobileMenu"
                         :class="[
-                            'min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-md text-xs font-semibold transition-colors',
+                            'min-h-11 flex items-center gap-3 px-3 py-2.5 rounded-md text-xs font-semibold transition-colors',
                             $page.url.startsWith('/customers')
-                                ? 'bg-[#B35425] text-white shadow-xs'
-                                : 'text-[#5C3317] hover:bg-[#FDF8F3]'
+                                ? 'bg-artisan-primary text-white shadow-xs'
+                                : 'text-artisan-brown hover:bg-artisan-cream'
                         ]"
                     >
                         <UserRound class="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -252,7 +252,7 @@ onUnmounted(() => {
 
                     <!-- Owner Specific Menus -->
                     <template v-if="user?.role === 'owner'">
-                        <div class="pt-4 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#7A6F68]">
+                        <div class="pt-4 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-artisan-muted">
                             Otoritas Pemilik
                         </div>
 
@@ -260,10 +260,10 @@ onUnmounted(() => {
                             href="/owner/products"
                             @click="closeMobileMenu"
                             :class="[
-                                'min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-md text-xs font-semibold transition-colors',
+                                'min-h-11 flex items-center gap-3 px-3 py-2.5 rounded-md text-xs font-semibold transition-colors',
                                 $page.url.startsWith('/owner/products')
-                                    ? 'bg-[#B35425] text-white shadow-xs'
-                                    : 'text-[#5C3317] hover:bg-[#FDF8F3]'
+                                    ? 'bg-artisan-primary text-white shadow-xs'
+                                    : 'text-artisan-brown hover:bg-artisan-cream'
                             ]"
                         >
                             <Package class="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -274,10 +274,10 @@ onUnmounted(() => {
                             href="/owner/pricing"
                             @click="closeMobileMenu"
                             :class="[
-                                'min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-md text-xs font-semibold transition-colors',
+                                'min-h-11 flex items-center gap-3 px-3 py-2.5 rounded-md text-xs font-semibold transition-colors',
                                 $page.url.startsWith('/owner/pricing')
-                                    ? 'bg-[#B35425] text-white shadow-xs'
-                                    : 'text-[#5C3317] hover:bg-[#FDF8F3]'
+                                    ? 'bg-artisan-primary text-white shadow-xs'
+                                    : 'text-artisan-brown hover:bg-artisan-cream'
                             ]"
                         >
                             <Tag class="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -288,10 +288,10 @@ onUnmounted(() => {
                             href="/owner/expenses"
                             @click="closeMobileMenu"
                             :class="[
-                                'min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-md text-xs font-semibold transition-colors',
+                                'min-h-11 flex items-center gap-3 px-3 py-2.5 rounded-md text-xs font-semibold transition-colors',
                                 $page.url.startsWith('/owner/expenses')
-                                    ? 'bg-[#B35425] text-white shadow-xs'
-                                    : 'text-[#5C3317] hover:bg-[#FDF8F3]'
+                                    ? 'bg-artisan-primary text-white shadow-xs'
+                                    : 'text-artisan-brown hover:bg-artisan-cream'
                             ]"
                         >
                             <Receipt class="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -302,10 +302,10 @@ onUnmounted(() => {
                             href="/owner/reports"
                             @click="closeMobileMenu"
                             :class="[
-                                'min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-md text-xs font-semibold transition-colors',
+                                'min-h-11 flex items-center gap-3 px-3 py-2.5 rounded-md text-xs font-semibold transition-colors',
                                 $page.url.startsWith('/owner/reports')
-                                    ? 'bg-[#B35425] text-white shadow-xs'
-                                    : 'text-[#5C3317] hover:bg-[#FDF8F3]'
+                                    ? 'bg-artisan-primary text-white shadow-xs'
+                                    : 'text-artisan-brown hover:bg-artisan-cream'
                             ]"
                         >
                             <ChartColumn class="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -316,10 +316,10 @@ onUnmounted(() => {
                             href="/owner/notification-settings"
                             @click="closeMobileMenu"
                             :class="[
-                                'min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-md text-xs font-semibold transition-colors',
+                                'min-h-11 flex items-center gap-3 px-3 py-2.5 rounded-md text-xs font-semibold transition-colors',
                                 $page.url.startsWith('/owner/notification-settings')
-                                    ? 'bg-[#B35425] text-white shadow-xs'
-                                    : 'text-[#5C3317] hover:bg-[#FDF8F3]'
+                                    ? 'bg-artisan-primary text-white shadow-xs'
+                                    : 'text-artisan-brown hover:bg-artisan-cream'
                             ]"
                         >
                             <BellRing class="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -330,10 +330,10 @@ onUnmounted(() => {
                             href="/owner/users"
                             @click="closeMobileMenu"
                             :class="[
-                                'min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-md text-xs font-semibold transition-colors',
+                                'min-h-11 flex items-center gap-3 px-3 py-2.5 rounded-md text-xs font-semibold transition-colors',
                                 $page.url.startsWith('/owner/users')
-                                    ? 'bg-[#B35425] text-white shadow-xs'
-                                    : 'text-[#5C3317] hover:bg-[#FDF8F3]'
+                                    ? 'bg-artisan-primary text-white shadow-xs'
+                                    : 'text-artisan-brown hover:bg-artisan-cream'
                             ]"
                         >
                             <Users class="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -344,11 +344,11 @@ onUnmounted(() => {
             </div>
 
             <!-- Sidebar Bottom / Logout -->
-            <div class="p-3 border-t border-[#EADBCE]">
+            <div class="p-3 border-t border-artisan-border">
                 <button
                     type="button"
                     @click="handleLogout"
-                    class="min-h-[44px] w-full flex items-center gap-2.5 px-3 py-2.5 rounded-md text-xs font-semibold text-rose-800 hover:bg-rose-50 transition-colors"
+                    class="min-h-11 w-full flex items-center gap-2.5 px-3 py-2.5 rounded-md text-xs font-semibold text-rose-800 hover:bg-rose-50 transition-colors"
                 >
                     <LogOut class="w-4 h-4" aria-hidden="true" />
                     <span>Keluar dari Sistem</span>
@@ -393,7 +393,7 @@ onUnmounted(() => {
             </main>
 
             <!-- Operational Footer -->
-            <footer class="border-t border-[#EADBCE] bg-white px-4 sm:px-8 py-4 text-center text-xs text-[#7A6F68]">
+            <footer class="border-t border-artisan-border bg-white px-4 sm:px-8 py-4 text-center text-xs text-artisan-muted">
                 <span>Sistem Manajemen Bolen Sansaisha &bull; Versi 1.0 (Phase 6: Dashboard &amp; Kalender)</span>
             </footer>
         </div>

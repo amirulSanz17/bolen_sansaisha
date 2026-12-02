@@ -35,62 +35,62 @@ const printReceipt = () => {
 </script>
 
 <template>
-    <main class="receipt-print-root mx-auto w-full max-w-[80mm] p-4 text-[#2C2420] sm:my-6 sm:p-6">
+    <main class="receipt-print-root mx-auto w-full max-w-[80mm] p-4 text-artisan-text sm:my-6 sm:p-6">
         <Head :title="`Struk ${order.order_number} - Bolen Sansaisha`" />
 
         <nav class="receipt-screen-actions mb-4 flex flex-wrap items-center justify-between gap-2">
             <Link
                 :href="`/orders/${order.id}`"
-                class="min-h-[44px] inline-flex items-center rounded-lg border border-[#EADBCE] bg-white px-3 text-xs font-bold text-[#5C3317] hover:bg-[#FDF8F3]"
+                class="min-h-11 inline-flex items-center rounded-lg border border-artisan-border bg-white px-3 text-xs font-bold text-artisan-brown hover:bg-artisan-cream"
             >
                 Kembali ke pesanan
             </Link>
             <button
                 type="button"
                 @click="printReceipt"
-                class="min-h-[44px] rounded-lg bg-[#B35425] px-4 text-xs font-bold text-white hover:bg-[#99431A]"
+                class="min-h-11 rounded-lg bg-artisan-primary px-4 text-xs font-bold text-white hover:bg-artisan-primary-hover"
             >
                 Cetak Struk
             </button>
         </nav>
 
-        <article class="rounded-lg border border-[#EADBCE] bg-white p-5 text-xs">
-            <header class="border-b border-dashed border-[#7A6F68] pb-4 text-center">
-                <h1 class="font-serif text-lg font-bold text-[#5C3317]">Bolen Sansaisha</h1>
-                <p class="mt-1 text-[#5C3317]">Struk transaksi</p>
-                <p class="mt-3 font-bold text-[#2C2420]">{{ order.order_number }}</p>
-                <p class="mt-1 text-[#2C2420]">Tanggal: {{ order.order_date }}</p>
-                <p class="text-[#2C2420]">Kasir: {{ order.user?.name ?? 'Sistem' }}</p>
+        <article class="rounded-lg border border-artisan-border bg-white p-5 text-xs">
+            <header class="border-b border-dashed border-artisan-muted pb-4 text-center">
+                <h1 class="font-serif text-lg font-bold text-artisan-brown">Bolen Sansaisha</h1>
+                <p class="mt-1 text-artisan-brown">Struk transaksi</p>
+                <p class="mt-3 font-bold text-artisan-text">{{ order.order_number }}</p>
+                <p class="mt-1 text-artisan-text">Tanggal: {{ order.order_date }}</p>
+                <p class="text-artisan-text">Kasir: {{ order.user?.name ?? 'Sistem' }}</p>
             </header>
 
-            <section class="space-y-1 border-b border-dashed border-[#7A6F68] py-3" aria-label="Informasi pelanggan">
-                <p class="font-semibold text-[#2C2420]">Pelanggan</p>
-                <p class="break-words text-[#2C2420]">{{ order.customer?.name ?? 'Pelanggan Umum (Walk-in)' }}</p>
-                <p v-if="order.customer?.phone" class="text-[#2C2420]">{{ order.customer.phone }}</p>
+            <section class="space-y-1 border-b border-dashed border-artisan-muted py-3" aria-label="Informasi pelanggan">
+                <p class="font-semibold text-artisan-text">Pelanggan</p>
+                <p class="break-words text-artisan-text">{{ order.customer?.name ?? 'Pelanggan Umum (Walk-in)' }}</p>
+                <p v-if="order.customer?.phone" class="text-artisan-text">{{ order.customer.phone }}</p>
             </section>
 
-            <section class="space-y-3 border-b border-dashed border-[#7A6F68] py-3" aria-label="Item pesanan">
+            <section class="space-y-3 border-b border-dashed border-artisan-muted py-3" aria-label="Item pesanan">
                 <div v-for="item in order.items" :key="item.id" class="space-y-1">
                     <div class="flex justify-between gap-3">
-                        <p class="min-w-0 break-words font-semibold text-[#2C2420]">
+                        <p class="min-w-0 break-words font-semibold text-artisan-text">
                             {{ item.quantity }} × {{ item.product_name_snapshot }}
                         </p>
-                        <p class="shrink-0 text-[#2C2420]">{{ formatRupiahExact(item.subtotal) }}</p>
+                        <p class="shrink-0 text-artisan-text">{{ formatRupiahExact(item.subtotal) }}</p>
                     </div>
-                    <p class="text-[#2C2420]">
+                    <p class="text-artisan-text">
                         {{ item.package_name_snapshot }} ({{ item.package_qty_snapshot }} pcs) ·
                         {{ formatRupiahExact(item.unit_price_snapshot) }} / paket
                     </p>
-                    <ul v-if="item.is_mix && item.mix_items?.length" class="pl-3 text-[#2C2420]">
+                    <ul v-if="item.is_mix && item.mix_items?.length" class="pl-3 text-artisan-text">
                         <li v-for="mix in item.mix_items" :key="mix.id">
                             {{ mix.quantity }} × {{ mix.product_name_snapshot }}
                         </li>
                     </ul>
-                    <p v-if="item.notes" class="break-words text-[#2C2420]">Catatan: {{ item.notes }}</p>
+                    <p v-if="item.notes" class="break-words text-artisan-text">Catatan: {{ item.notes }}</p>
                 </div>
             </section>
 
-            <section class="space-y-1 border-b border-dashed border-[#7A6F68] py-3" aria-label="Ringkasan tagihan">
+            <section class="space-y-1 border-b border-dashed border-artisan-muted py-3" aria-label="Ringkasan tagihan">
                 <div class="flex justify-between gap-3">
                     <span>Subtotal</span>
                     <span>{{ formatRupiahExact(order.subtotal) }}</span>
@@ -105,9 +105,9 @@ const printReceipt = () => {
                 </div>
             </section>
 
-            <section class="space-y-2 border-b border-dashed border-[#7A6F68] py-3" aria-label="Pembayaran">
-                <p class="font-semibold text-[#2C2420]">Pembayaran</p>
-                <p v-if="!order.payments?.length" role="status" class="text-[#2C2420]">
+            <section class="space-y-2 border-b border-dashed border-artisan-muted py-3" aria-label="Pembayaran">
+                <p class="font-semibold text-artisan-text">Pembayaran</p>
+                <p v-if="!order.payments?.length" role="status" class="text-artisan-text">
                     Belum ada pembayaran yang dicatat.
                 </p>
                 <div v-for="payment in order.payments" :key="payment.id" class="flex justify-between gap-3">
@@ -130,7 +130,7 @@ const printReceipt = () => {
                     <span>Sisa tagihan</span>
                     <span>{{ formatRupiahExact(order.amount_due) }}</span>
                 </div>
-                <p class="pt-4 text-center text-[#2C2420]">Terima kasih telah berbelanja.</p>
+                <p class="pt-4 text-center text-artisan-text">Terima kasih telah berbelanja.</p>
             </footer>
         </article>
     </main>

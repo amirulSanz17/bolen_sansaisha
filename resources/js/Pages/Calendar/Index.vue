@@ -104,29 +104,29 @@ const viewLink = (view: CalendarView): string => `/calendar?view=${view}&date=${
         <div class="space-y-5" :aria-busy="navigationLoading">
             <header class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                    <div class="flex items-center gap-2 text-sm font-semibold text-[#99431A]">
+                    <div class="flex items-center gap-2 text-sm font-semibold text-artisan-primary-hover">
                         <CalendarDays class="h-4 w-4" aria-hidden="true" />
                         Jadwal penyerahan
                     </div>
-                    <h1 class="mt-1 font-serif text-2xl font-bold text-[#5C3317] sm:text-3xl">
+                    <h1 class="mt-1 font-serif text-2xl font-bold text-artisan-brown sm:text-3xl">
                         Kalender Pesanan
                     </h1>
-                    <p class="mt-1 text-sm text-[#5C3317]">
+                    <p class="mt-1 text-sm text-artisan-brown">
                         {{ periodLabel }}
                     </p>
                 </div>
 
-                <nav aria-label="Tampilan kalender" class="flex min-h-[44px] w-fit rounded-lg border border-[#99431A] bg-white p-1">
+                <nav aria-label="Tampilan kalender" class="flex min-h-11 w-fit rounded-lg border border-artisan-primary-hover bg-white p-1">
                     <Link
                         v-for="option in views"
                         :key="option.value"
                         :href="viewLink(option.value)"
                         :aria-current="view === option.value ? 'page' : undefined"
                         :class="[
-                            'inline-flex min-h-[40px] items-center justify-center rounded-md px-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#99431A]',
+                            'inline-flex min-h-[40px] items-center justify-center rounded-md px-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-artisan-primary-hover',
                             view === option.value
-                                ? 'bg-[#B35425] text-white'
-                                : 'text-[#5C3317] hover:bg-[#FDF8F3] active:bg-[#F4E9DF]',
+                                ? 'bg-artisan-primary text-white'
+                                : 'text-artisan-brown hover:bg-artisan-cream active:bg-artisan-surface-soft',
                         ]"
                     >
                         {{ option.label }}
@@ -134,42 +134,42 @@ const viewLink = (view: CalendarView): string => `/calendar?view=${view}&date=${
                 </nav>
             </header>
 
-            <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#EADBCE] bg-white p-3 sm:p-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-artisan-border bg-white p-3 sm:p-4">
                 <Link
                     :href="`/calendar?view=${view}&date=${previousDate}`"
-                    class="inline-flex min-h-[44px] items-center gap-1 rounded-md px-3 text-sm font-semibold text-[#5C3317] hover:bg-[#FDF8F3] active:bg-[#F4E9DF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#99431A]"
+                    class="inline-flex min-h-11 items-center gap-1 rounded-md px-3 text-sm font-semibold text-artisan-brown hover:bg-artisan-cream active:bg-artisan-surface-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-artisan-primary-hover"
                 >
                     <ChevronLeft class="h-4 w-4" aria-hidden="true" />
                     Sebelumnya
                 </Link>
                 <Link
                     :href="`/calendar?view=${view}&date=${todayDate}`"
-                    class="inline-flex min-h-[44px] items-center rounded-md border border-[#99431A] px-4 text-sm font-semibold text-[#5C3317] hover:bg-[#FDF8F3] active:bg-[#F4E9DF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#99431A]"
+                    class="inline-flex min-h-11 items-center rounded-md border border-artisan-primary-hover px-4 text-sm font-semibold text-artisan-brown hover:bg-artisan-cream active:bg-artisan-surface-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-artisan-primary-hover"
                 >
                     Hari ini
                 </Link>
                 <Link
                     :href="`/calendar?view=${view}&date=${nextDate}`"
-                    class="inline-flex min-h-[44px] items-center gap-1 rounded-md px-3 text-sm font-semibold text-[#5C3317] hover:bg-[#FDF8F3] active:bg-[#F4E9DF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#99431A]"
+                    class="inline-flex min-h-11 items-center gap-1 rounded-md px-3 text-sm font-semibold text-artisan-brown hover:bg-artisan-cream active:bg-artisan-surface-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-artisan-primary-hover"
                 >
                     Berikutnya
                     <ChevronRight class="h-4 w-4" aria-hidden="true" />
                 </Link>
             </div>
 
-            <p v-if="navigationLoading" role="status" aria-live="polite" class="text-sm font-medium text-[#5C3317]">
+            <p v-if="navigationLoading" role="status" aria-live="polite" class="text-sm font-medium text-artisan-brown">
                 Memuat jadwal pesanan...
             </p>
-            <p v-if="dateError" role="alert" class="rounded-lg border border-[#99431A] bg-white p-3 text-sm font-medium text-[#5C3317]">
+            <p v-if="dateError" role="alert" class="rounded-lg border border-artisan-primary-hover bg-white p-3 text-sm font-medium text-artisan-brown">
                 {{ dateError }}
             </p>
 
-            <section v-if="view === 'month'" aria-label="Kalender bulanan" class="overflow-hidden rounded-xl border border-[#EADBCE] bg-white">
-                <div class="grid grid-cols-7 border-b border-[#EADBCE] bg-[#F4E9DF]">
+            <section v-if="view === 'month'" aria-label="Kalender bulanan" class="overflow-hidden rounded-xl border border-artisan-border bg-white">
+                <div class="grid grid-cols-7 border-b border-artisan-border bg-artisan-surface-soft">
                     <div
                         v-for="weekday in weekdays"
                         :key="weekday"
-                        class="px-1 py-3 text-center text-xs font-bold text-[#5C3317] sm:text-sm"
+                        class="px-1 py-3 text-center text-xs font-bold text-artisan-brown sm:text-sm"
                     >
                         {{ weekday }}
                     </div>
@@ -181,9 +181,9 @@ const viewLink = (view: CalendarView): string => `/calendar?view=${view}&date=${
                         :href="dayLink(day.date)"
                         :aria-label="`Buka jadwal ${formatDate(day.date, { day: 'numeric', month: 'long', year: 'numeric' })}, ${day.orders.length} pesanan`"
                         :class="[
-                            'flex min-h-[58px] min-w-0 flex-col items-center justify-center gap-1 border-b border-r border-[#EADBCE] px-1 py-2 text-sm transition-colors hover:bg-[#FDF8F3] active:bg-[#F4E9DF] focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#99431A] sm:min-h-[76px] sm:items-start sm:justify-start sm:p-2',
-                            day.isToday ? 'bg-[#F4E9DF] font-bold' : 'bg-white',
-                            day.isCurrentMonth ? 'text-[#5C3317]' : 'text-[#7A6F68]',
+                            'flex min-h-[58px] min-w-0 flex-col items-center justify-center gap-1 border-b border-r border-artisan-border px-1 py-2 text-sm transition-colors hover:bg-artisan-cream active:bg-artisan-surface-soft focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-artisan-primary-hover sm:min-h-[76px] sm:items-start sm:justify-start sm:p-2',
+                            day.isToday ? 'bg-artisan-surface-soft font-bold' : 'bg-white',
+                            day.isCurrentMonth ? 'text-artisan-brown' : 'text-artisan-muted',
                         ]"
                     >
                         <span>{{ day.day }}</span>
@@ -200,39 +200,39 @@ const viewLink = (view: CalendarView): string => `/calendar?view=${view}&date=${
                     :key="day.date"
                     :class="[
                         'rounded-xl border p-4 sm:p-5',
-                        day.isToday ? 'border-[#99431A] bg-[#FDF8F3]' : 'border-[#EADBCE] bg-white',
+                        day.isToday ? 'border-artisan-primary-hover bg-artisan-cream' : 'border-artisan-border bg-white',
                     ]"
                 >
                     <div class="flex flex-wrap items-center justify-between gap-2">
-                        <h2 class="font-serif text-lg font-bold text-[#5C3317]">
+                        <h2 class="font-serif text-lg font-bold text-artisan-brown">
                             {{ formatDate(day.date, { weekday: 'long', day: 'numeric', month: 'long' }) }}
                         </h2>
                         <Link
                             :href="dayLink(day.date)"
-                            class="inline-flex min-h-[44px] items-center rounded-md px-3 text-sm font-semibold text-[#5C3317] underline decoration-[#B35425] underline-offset-4 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#99431A]"
+                            class="inline-flex min-h-11 items-center rounded-md px-3 text-sm font-semibold text-artisan-brown underline decoration-artisan-primary underline-offset-4 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-artisan-primary-hover"
                         >
                             Lihat hari
                         </Link>
                     </div>
-                    <p v-if="!day.orders.length" class="mt-2 text-sm text-[#5C3317]">Belum ada pesanan.</p>
-                    <ul v-else class="mt-2 divide-y divide-[#EADBCE]">
+                    <p v-if="!day.orders.length" class="mt-2 text-sm text-artisan-brown">Belum ada pesanan.</p>
+                    <ul v-else class="mt-2 divide-y divide-artisan-border">
                         <li v-for="order in day.orders" :key="order.id" class="flex flex-col gap-2 py-2 sm:flex-row sm:items-center sm:justify-between">
                             <div class="min-w-0">
                                 <Link
                                     :href="`/orders/${order.id}`"
-                                    class="font-semibold text-[#5C3317] underline decoration-[#B35425] underline-offset-4 hover:text-[#99431A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#99431A]"
+                                    class="font-semibold text-artisan-brown underline decoration-artisan-primary underline-offset-4 hover:text-artisan-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-artisan-primary-hover"
                                 >
                                     {{ order.order_number }}
                                 </Link>
-                                <p class="mt-1 break-words text-sm text-[#5C3317]">
+                                <p class="mt-1 break-words text-sm text-artisan-brown">
                                     {{ order.customer_name }} · {{ orderTypeLabels[order.type] }} · {{ formatTime(order.delivery_time) }}
                                 </p>
                             </div>
                             <div class="flex flex-wrap gap-2 text-xs">
-                                <span class="rounded-md border border-[#99431A] px-2 py-1 font-semibold text-[#5C3317]">
+                                <span class="rounded-md border border-artisan-primary-hover px-2 py-1 font-semibold text-artisan-brown">
                                     {{ statusLabels[order.status] || order.status }}
                                 </span>
-                                <span class="rounded-md border border-[#7A6F68] px-2 py-1 font-semibold text-[#5C3317]">
+                                <span class="rounded-md border border-artisan-muted px-2 py-1 font-semibold text-artisan-brown">
                                     {{ paymentLabels[order.payment_status] || order.payment_status }}
                                 </span>
                             </div>
@@ -241,62 +241,62 @@ const viewLink = (view: CalendarView): string => `/calendar?view=${view}&date=${
                 </article>
             </section>
 
-            <section v-if="view === 'day'" class="rounded-xl border border-[#EADBCE] bg-white p-4 sm:p-6" aria-label="Agenda harian">
-                <ul v-if="days[0]?.orders.length" class="divide-y divide-[#EADBCE]">
+            <section v-if="view === 'day'" class="rounded-xl border border-artisan-border bg-white p-4 sm:p-6" aria-label="Agenda harian">
+                <ul v-if="days[0]?.orders.length" class="divide-y divide-artisan-border">
                     <li v-for="order in days[0].orders" :key="order.id" class="flex flex-col gap-2 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
                         <div class="min-w-0">
                             <Link
                                 :href="`/orders/${order.id}`"
-                                class="font-semibold text-[#5C3317] underline decoration-[#B35425] underline-offset-4 hover:text-[#99431A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#99431A]"
+                                class="font-semibold text-artisan-brown underline decoration-artisan-primary underline-offset-4 hover:text-artisan-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-artisan-primary-hover"
                             >
                                 {{ order.order_number }}
                             </Link>
-                            <p class="mt-1 break-words text-sm text-[#5C3317]">
+                            <p class="mt-1 break-words text-sm text-artisan-brown">
                                 {{ order.customer_name }} · {{ orderTypeLabels[order.type] }} · {{ formatTime(order.delivery_time) }}
                             </p>
                         </div>
                         <div class="flex flex-wrap gap-2 text-xs">
-                            <span class="rounded-md border border-[#99431A] px-2 py-1 font-semibold text-[#5C3317]">
+                            <span class="rounded-md border border-artisan-primary-hover px-2 py-1 font-semibold text-artisan-brown">
                                 {{ statusLabels[order.status] || order.status }}
                             </span>
-                            <span class="rounded-md border border-[#7A6F68] px-2 py-1 font-semibold text-[#5C3317]">
+                            <span class="rounded-md border border-artisan-muted px-2 py-1 font-semibold text-artisan-brown">
                                 {{ paymentLabels[order.payment_status] || order.payment_status }}
                             </span>
                         </div>
                     </li>
                 </ul>
-                <p v-else class="rounded-lg bg-[#FDF8F3] p-4 text-sm text-[#5C3317]">
+                <p v-else class="rounded-lg bg-artisan-cream p-4 text-sm text-artisan-brown">
                     Tidak ada pesanan aktif pada tanggal ini.
                 </p>
             </section>
 
-            <section v-if="view === 'month'" aria-labelledby="month-agenda-heading" class="rounded-xl border border-[#EADBCE] bg-white p-4 sm:p-6">
-                <h2 id="month-agenda-heading" class="font-serif text-lg font-bold text-[#5C3317]">
+            <section v-if="view === 'month'" aria-labelledby="month-agenda-heading" class="rounded-xl border border-artisan-border bg-white p-4 sm:p-6">
+                <h2 id="month-agenda-heading" class="font-serif text-lg font-bold text-artisan-brown">
                     Agenda bulan ini
                 </h2>
                 <div v-if="hasOrders" class="mt-3 space-y-4">
                     <div v-for="day in ordersByDate" :key="day.date">
-                        <h3 class="font-semibold text-[#5C3317]">
+                        <h3 class="font-semibold text-artisan-brown">
                             {{ formatDate(day.date, { weekday: 'long', day: 'numeric', month: 'long' }) }}
                         </h3>
-                        <ul class="mt-1 divide-y divide-[#EADBCE]">
+                        <ul class="mt-1 divide-y divide-artisan-border">
                             <li v-for="order in day.orders" :key="order.id" class="flex flex-col gap-2 py-2 sm:flex-row sm:items-center sm:justify-between">
                                 <div class="min-w-0">
                                     <Link
                                         :href="`/orders/${order.id}`"
-                                        class="font-semibold text-[#5C3317] underline decoration-[#B35425] underline-offset-4 hover:text-[#99431A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#99431A]"
+                                        class="font-semibold text-artisan-brown underline decoration-artisan-primary underline-offset-4 hover:text-artisan-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-artisan-primary-hover"
                                     >
                                         {{ order.order_number }}
                                     </Link>
-                                    <p class="mt-1 break-words text-sm text-[#5C3317]">
+                                    <p class="mt-1 break-words text-sm text-artisan-brown">
                                         {{ order.customer_name }} · {{ orderTypeLabels[order.type] }} · {{ formatTime(order.delivery_time) }}
                                     </p>
                                 </div>
                                 <div class="flex flex-wrap gap-2 text-xs">
-                                    <span class="rounded-md border border-[#99431A] px-2 py-1 font-semibold text-[#5C3317]">
+                                    <span class="rounded-md border border-artisan-primary-hover px-2 py-1 font-semibold text-artisan-brown">
                                         {{ statusLabels[order.status] || order.status }}
                                     </span>
-                                    <span class="rounded-md border border-[#7A6F68] px-2 py-1 font-semibold text-[#5C3317]">
+                                    <span class="rounded-md border border-artisan-muted px-2 py-1 font-semibold text-artisan-brown">
                                         {{ paymentLabels[order.payment_status] || order.payment_status }}
                                     </span>
                                 </div>
@@ -304,7 +304,7 @@ const viewLink = (view: CalendarView): string => `/calendar?view=${view}&date=${
                         </ul>
                     </div>
                 </div>
-                <p v-else class="mt-3 rounded-lg bg-[#FDF8F3] p-4 text-sm text-[#5C3317]">
+                <p v-else class="mt-3 rounded-lg bg-artisan-cream p-4 text-sm text-artisan-brown">
                     Belum ada pesanan aktif pada bulan ini. Pesanan yang dibuat akan muncul berdasarkan tanggal penyerahannya.
                 </p>
             </section>

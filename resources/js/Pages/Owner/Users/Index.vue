@@ -75,13 +75,13 @@ const confirmDelete = (user: UserItem) => {
             <!-- Header Section -->
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <h2 class="font-serif text-2xl font-bold text-[#5C3317]">Manajemen Staf & Pengguna</h2>
-                    <p class="text-xs text-[#7A6F68] mt-0.5">Kelola akun pemilik dan staf operasional yang dapat mengakses sistem.</p>
+                    <h2 class="font-serif text-2xl font-bold text-artisan-brown">Manajemen Staf & Pengguna</h2>
+                    <p class="text-xs text-artisan-muted mt-0.5">Kelola akun pemilik dan staf operasional yang dapat mengakses sistem.</p>
                 </div>
 
                 <Link
                     href="/owner/users/create"
-                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#C06030] hover:bg-[#A74E24] text-white text-xs font-bold transition-colors shadow-xs"
+                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-artisan-accent hover:bg-artisan-accent-hover text-white text-xs font-bold transition-colors shadow-xs"
                 >
                     <UserPlus class="w-4 h-4" />
                     <span>Tambah Pengguna Baru</span>
@@ -89,23 +89,23 @@ const confirmDelete = (user: UserItem) => {
             </div>
 
             <!-- Filters Bar -->
-            <div class="bg-white border border-[#EADBCE] rounded-xl p-4 shadow-sm flex flex-col sm:flex-row gap-3">
+            <div class="bg-white border border-artisan-border rounded-xl p-4 shadow-sm flex flex-col sm:flex-row gap-3">
                 <div class="relative flex-1">
-                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#7A6F68]">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-artisan-muted">
                         <Search class="w-4 h-4" />
                     </div>
                     <input
                         v-model="search"
                         type="text"
                         placeholder="Cari berdasarkan nama atau email..."
-                        class="w-full pl-9 pr-3 py-2 text-xs bg-[#FDF8F3]/50 border border-[#EADBCE] rounded-lg text-[#2C2420] placeholder-[#7A6F68]/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#C06030]"
+                        class="w-full pl-9 pr-3 py-2 text-xs bg-artisan-cream/50 border border-artisan-border rounded-lg text-artisan-text placeholder-artisan-muted/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-artisan-accent"
                     />
                 </div>
 
                 <div class="w-full sm:w-48">
                     <select
                         v-model="role"
-                        class="w-full px-3 py-2 text-xs bg-[#FDF8F3]/50 border border-[#EADBCE] rounded-lg text-[#2C2420] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#C06030]"
+                        class="w-full px-3 py-2 text-xs bg-artisan-cream/50 border border-artisan-border rounded-lg text-artisan-text focus:bg-white focus:outline-none focus:ring-2 focus:ring-artisan-accent"
                     >
                         <option value="">Semua Peran</option>
                         <option value="owner">Pemilik (Owner)</option>
@@ -115,10 +115,10 @@ const confirmDelete = (user: UserItem) => {
             </div>
 
             <!-- Users Table -->
-            <div class="bg-white border border-[#EADBCE] rounded-xl shadow-sm overflow-hidden">
+            <div class="bg-white border border-artisan-border rounded-xl shadow-sm overflow-hidden">
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-xs">
-                        <thead class="bg-[#FDF8F3] border-b border-[#EADBCE] text-[#5C3317] font-bold uppercase tracking-wider text-[11px]">
+                        <thead class="bg-artisan-cream border-b border-artisan-border text-artisan-brown font-bold uppercase tracking-wider text-[11px]">
                             <tr>
                                 <th class="px-5 py-3.5">Nama & Email</th>
                                 <th class="px-5 py-3.5">Peran (Role)</th>
@@ -126,16 +126,16 @@ const confirmDelete = (user: UserItem) => {
                                 <th class="px-5 py-3.5 text-right">Aksi</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-[#EADBCE]">
-                            <tr v-for="item in users.data" :key="item.id" class="hover:bg-[#FDF8F3]/60 transition-colors">
+                        <tbody class="divide-y divide-artisan-border">
+                            <tr v-for="item in users.data" :key="item.id" class="hover:bg-artisan-cream/60 transition-colors">
                                 <td class="px-5 py-4">
-                                    <div class="font-bold text-[#5C3317]">{{ item.name }}</div>
-                                    <div class="text-[#7A6F68] mt-0.5">{{ item.email }}</div>
+                                    <div class="font-bold text-artisan-brown">{{ item.name }}</div>
+                                    <div class="text-artisan-muted mt-0.5">{{ item.email }}</div>
                                 </td>
                                 <td class="px-5 py-4">
                                     <span 
                                         v-if="item.role === 'owner'" 
-                                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] font-bold bg-[#F4E9DF] text-[#C06030] border border-[#EADBCE]"
+                                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] font-bold bg-artisan-surface-soft text-artisan-accent border border-artisan-border"
                                     >
                                         <ShieldCheck class="w-3.5 h-3.5" />
                                         Pemilik (Owner)
@@ -167,7 +167,7 @@ const confirmDelete = (user: UserItem) => {
                                 <td class="px-5 py-4 text-right space-x-2">
                                     <Link
                                         :href="`/owner/users/${item.id}/edit`"
-                                        class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-[#EADBCE] text-[#5C3317] hover:bg-[#FDF8F3] font-semibold text-xs transition-colors"
+                                        class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-artisan-border text-artisan-brown hover:bg-artisan-cream font-semibold text-xs transition-colors"
                                     >
                                         <Edit3 class="w-3.5 h-3.5" />
                                         <span>Ubah</span>
@@ -186,8 +186,8 @@ const confirmDelete = (user: UserItem) => {
 
                             <!-- Empty State -->
                             <tr v-if="users.data.length === 0">
-                                <td colspan="4" class="px-5 py-10 text-center text-[#7A6F68]">
-                                    <Users class="w-8 h-8 mx-auto text-[#7A6F68]/40 mb-2" />
+                                <td colspan="4" class="px-5 py-10 text-center text-artisan-muted">
+                                    <Users class="w-8 h-8 mx-auto text-artisan-muted/40 mb-2" />
                                     <p class="font-semibold text-xs">Tidak ada data pengguna yang sesuai.</p>
                                     <p class="text-[11px] mt-0.5">Coba ubah kata kunci pencarian atau filter peran.</p>
                                 </td>
@@ -197,8 +197,8 @@ const confirmDelete = (user: UserItem) => {
                 </div>
 
                 <!-- Simple Pagination -->
-                <div v-if="users.links.length > 3" class="px-5 py-3 border-t border-[#EADBCE] bg-[#FDF8F3] flex items-center justify-between">
-                    <span class="text-xs text-[#7A6F68]">Total: {{ users.total }} pengguna terdaftar</span>
+                <div v-if="users.links.length > 3" class="px-5 py-3 border-t border-artisan-border bg-artisan-cream flex items-center justify-between">
+                    <span class="text-xs text-artisan-muted">Total: {{ users.total }} pengguna terdaftar</span>
                     <div class="flex gap-1">
                         <Link
                             v-for="(link, i) in users.links"
@@ -206,7 +206,7 @@ const confirmDelete = (user: UserItem) => {
                             :href="link.url || '#'"
                             :class="[
                                 'px-3 py-1 rounded text-xs font-semibold transition-colors',
-                                link.active ? 'bg-[#C06030] text-white' : 'text-[#7A6F68] hover:bg-white',
+                                link.active ? 'bg-artisan-accent text-white' : 'text-artisan-muted hover:bg-white',
                                 !link.url ? 'opacity-40 pointer-events-none' : ''
                             ]"
                             v-html="link.label"

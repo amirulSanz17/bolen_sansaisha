@@ -277,3 +277,9 @@ declare module '@inertiajs/core' {
         sharedPageProps: PageProps;
     }
 }
+
+declare global {
+    interface Window {
+        axios: typeof import('axios').default;
+    }
+}

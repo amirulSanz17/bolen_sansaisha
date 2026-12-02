@@ -136,14 +136,14 @@ function paginationLabel(label: string): string {
         <div class="space-y-6">
             <header class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                    <h1 class="font-serif text-2xl font-bold text-[#5C3317]">Pengeluaran Operasional</h1>
-                    <p class="mt-1 text-sm text-[#7A6F68]">
+                    <h1 class="font-serif text-2xl font-bold text-artisan-brown">Pengeluaran Operasional</h1>
+                    <p class="mt-1 text-sm text-artisan-muted">
                         Catat biaya usaha dan koreksi riwayatnya tanpa menghapus jejak perubahan.
                     </p>
                 </div>
                 <Link
                     href="/owner/reports"
-                    class="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-[#EADBCE] bg-white px-4 py-2 text-sm font-semibold text-[#5C3317] transition-colors hover:bg-[#FDF8F3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#99431A]"
+                    class="inline-flex min-h-11 items-center justify-center rounded-lg border border-artisan-border bg-white px-4 py-2 text-sm font-semibold text-artisan-brown transition-colors hover:bg-artisan-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-artisan-primary-hover"
                 >
                     Lihat laporan
                 </Link>
@@ -151,22 +151,22 @@ function paginationLabel(label: string): string {
 
             <section class="grid gap-5 xl:grid-cols-[minmax(0,1.3fr)_minmax(18rem,0.7fr)]">
                 <form
-                    class="space-y-4 rounded-lg border border-[#EADBCE] bg-white p-5"
+                    class="space-y-4 rounded-lg border border-artisan-border bg-white p-5"
                     @submit.prevent="submitExpense"
                 >
                     <div class="flex items-start justify-between gap-3">
                         <div>
-                            <h2 class="font-serif text-lg font-bold text-[#5C3317]">
+                            <h2 class="font-serif text-lg font-bold text-artisan-brown">
                                 {{ editingExpense ? 'Koreksi pengeluaran' : 'Catat pengeluaran' }}
                             </h2>
-                            <p class="mt-1 text-sm text-[#7A6F68]">
+                            <p class="mt-1 text-sm text-artisan-muted">
                                 Catatan perubahan tersimpan di riwayat aktivitas.
                             </p>
                         </div>
                         <button
                             v-if="editingExpense"
                             type="button"
-                            class="min-h-[44px] rounded-md px-3 text-sm font-semibold text-[#99431A] hover:bg-[#FDF8F3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#99431A]"
+                            class="min-h-11 rounded-md px-3 text-sm font-semibold text-artisan-primary-hover hover:bg-artisan-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-artisan-primary-hover"
                             @click="resetExpenseForm"
                         >
                             Batal
@@ -175,12 +175,12 @@ function paginationLabel(label: string): string {
 
                     <div class="grid gap-4 sm:grid-cols-2">
                         <div class="space-y-1.5">
-                            <label for="expense-category" class="text-sm font-semibold text-[#5C3317]">Kategori</label>
+                            <label for="expense-category" class="text-sm font-semibold text-artisan-brown">Kategori</label>
                             <select
                                 id="expense-category"
                                 v-model="expenseForm.expense_category_id"
                                 required
-                                class="min-h-[44px] w-full rounded-md border border-[#CDBBAE] bg-white px-3 text-sm text-[#2C2420] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#99431A]"
+                                class="min-h-11 w-full rounded-md border border-artisan-border-warm bg-white px-3 text-sm text-artisan-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-artisan-primary-hover"
                             >
                                 <option :value="null" disabled>Pilih kategori</option>
                                 <option v-for="category in activeCategories" :key="category.id" :value="category.id">
@@ -196,7 +196,7 @@ function paginationLabel(label: string): string {
                         </div>
 
                         <div class="space-y-1.5">
-                            <label for="expense-amount" class="text-sm font-semibold text-[#5C3317]">Nominal (Rp)</label>
+                            <label for="expense-amount" class="text-sm font-semibold text-artisan-brown">Nominal (Rp)</label>
                             <input
                                 id="expense-amount"
                                 v-model.number="expenseForm.amount"
@@ -204,7 +204,7 @@ function paginationLabel(label: string): string {
                                 min="0.01"
                                 step="0.01"
                                 required
-                                class="min-h-[44px] w-full rounded-md border border-[#CDBBAE] bg-white px-3 text-sm text-[#2C2420] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#99431A]"
+                                class="min-h-11 w-full rounded-md border border-artisan-border-warm bg-white px-3 text-sm text-artisan-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-artisan-primary-hover"
                                 aria-describedby="expense-amount-error"
                             />
                             <p id="expense-amount-error" v-if="expenseForm.errors.amount" class="text-sm text-rose-800" role="alert">
@@ -213,13 +213,13 @@ function paginationLabel(label: string): string {
                         </div>
 
                         <div class="space-y-1.5">
-                            <label for="expense-date" class="text-sm font-semibold text-[#5C3317]">Tanggal</label>
+                            <label for="expense-date" class="text-sm font-semibold text-artisan-brown">Tanggal</label>
                             <input
                                 id="expense-date"
                                 v-model="expenseForm.expense_date"
                                 type="date"
                                 required
-                                class="min-h-[44px] w-full rounded-md border border-[#CDBBAE] bg-white px-3 text-sm text-[#2C2420] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#99431A]"
+                                class="min-h-11 w-full rounded-md border border-artisan-border-warm bg-white px-3 text-sm text-artisan-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-artisan-primary-hover"
                             />
                             <p v-if="expenseForm.errors.expense_date" class="text-sm text-rose-800" role="alert">
                                 {{ expenseForm.errors.expense_date }}
@@ -227,7 +227,7 @@ function paginationLabel(label: string): string {
                         </div>
 
                         <div class="space-y-1.5">
-                            <label for="expense-description" class="text-sm font-semibold text-[#5C3317]">Keterangan</label>
+                            <label for="expense-description" class="text-sm font-semibold text-artisan-brown">Keterangan</label>
                             <input
                                 id="expense-description"
                                 v-model="expenseForm.description"
@@ -235,7 +235,7 @@ function paginationLabel(label: string): string {
                                 maxlength="255"
                                 required
                                 placeholder="Contoh: pembelian bahan untuk produksi"
-                                class="min-h-[44px] w-full rounded-md border border-[#CDBBAE] bg-white px-3 text-sm text-[#2C2420] placeholder:text-[#6B5E56] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#99431A]"
+                                class="min-h-11 w-full rounded-md border border-artisan-border-warm bg-white px-3 text-sm text-artisan-text placeholder:text-artisan-muted-contrast focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-artisan-primary-hover"
                             />
                             <p v-if="expenseForm.errors.description" class="text-sm text-rose-800" role="alert">
                                 {{ expenseForm.errors.description }}
@@ -243,13 +243,13 @@ function paginationLabel(label: string): string {
                         </div>
 
                         <div class="space-y-1.5 sm:col-span-2">
-                            <label for="expense-notes" class="text-sm font-semibold text-[#5C3317]">Catatan tambahan</label>
+                            <label for="expense-notes" class="text-sm font-semibold text-artisan-brown">Catatan tambahan</label>
                             <textarea
                                 id="expense-notes"
                                 v-model="expenseForm.notes"
                                 rows="2"
                                 maxlength="2000"
-                                class="w-full rounded-md border border-[#CDBBAE] bg-white px-3 py-2 text-sm text-[#2C2420] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#99431A]"
+                                class="w-full rounded-md border border-artisan-border-warm bg-white px-3 py-2 text-sm text-artisan-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-artisan-primary-hover"
                             ></textarea>
                             <p v-if="expenseForm.errors.notes" class="text-sm text-rose-800" role="alert">
                                 {{ expenseForm.errors.notes }}
@@ -260,40 +260,40 @@ function paginationLabel(label: string): string {
                     <button
                         type="submit"
                         :disabled="expenseForm.processing || activeCategories.length === 0"
-                        class="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md bg-[#B35425] px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-[#99431A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5C3317] disabled:cursor-not-allowed disabled:opacity-60"
+                        class="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-artisan-primary px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-artisan-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-artisan-brown disabled:cursor-not-allowed disabled:opacity-60"
                     >
                         <Save class="h-4 w-4" aria-hidden="true" />
                         {{ expenseForm.processing ? 'Menyimpan...' : editingExpense ? 'Simpan koreksi' : 'Simpan pengeluaran' }}
                     </button>
                 </form>
 
-                <section class="space-y-4 rounded-lg border border-[#EADBCE] bg-white p-5" aria-labelledby="categories-heading">
+                <section class="space-y-4 rounded-lg border border-artisan-border bg-white p-5" aria-labelledby="categories-heading">
                     <div>
-                        <h2 id="categories-heading" class="font-serif text-lg font-bold text-[#5C3317]">Kategori biaya</h2>
-                        <p class="mt-1 text-sm text-[#7A6F68]">Kategori yang dipakai tetap tersimpan di riwayat saat dinonaktifkan.</p>
+                        <h2 id="categories-heading" class="font-serif text-lg font-bold text-artisan-brown">Kategori biaya</h2>
+                        <p class="mt-1 text-sm text-artisan-muted">Kategori yang dipakai tetap tersimpan di riwayat saat dinonaktifkan.</p>
                     </div>
 
                     <form class="space-y-3" @submit.prevent="submitCategory">
                         <div class="space-y-1.5">
-                            <label for="category-name" class="text-sm font-semibold text-[#5C3317]">Nama kategori</label>
+                            <label for="category-name" class="text-sm font-semibold text-artisan-brown">Nama kategori</label>
                             <input
                                 id="category-name"
                                 v-model="categoryForm.name"
                                 type="text"
                                 maxlength="100"
                                 required
-                                class="min-h-[44px] w-full rounded-md border border-[#CDBBAE] bg-white px-3 text-sm text-[#2C2420] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#99431A]"
+                                class="min-h-11 w-full rounded-md border border-artisan-border-warm bg-white px-3 text-sm text-artisan-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-artisan-primary-hover"
                             />
                             <p v-if="categoryForm.errors.name" class="text-sm text-rose-800" role="alert">
                                 {{ categoryForm.errors.name }}
                             </p>
                         </div>
 
-                        <label class="flex min-h-[44px] items-center gap-3 text-sm text-[#5C3317]">
+                        <label class="flex min-h-11 items-center gap-3 text-sm text-artisan-brown">
                             <input
                                 v-model="categoryForm.is_active"
                                 type="checkbox"
-                                class="h-5 w-5 rounded border-[#8A7465] accent-[#B35425] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#99431A]"
+                                class="h-5 w-5 rounded border-artisan-border-strong accent-artisan-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-artisan-primary-hover"
                             />
                             Kategori aktif untuk transaksi baru
                         </label>
@@ -302,7 +302,7 @@ function paginationLabel(label: string): string {
                             <button
                                 type="submit"
                                 :disabled="categoryForm.processing"
-                                class="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md border border-[#B35425] px-4 py-2 text-sm font-bold text-[#99431A] transition-colors hover:bg-[#FDF8F3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#99431A] disabled:cursor-not-allowed disabled:opacity-60"
+                                class="inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-artisan-primary px-4 py-2 text-sm font-bold text-artisan-primary-hover transition-colors hover:bg-artisan-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-artisan-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
                             >
                                 <Plus v-if="!editingCategory" class="h-4 w-4" aria-hidden="true" />
                                 <Save v-else class="h-4 w-4" aria-hidden="true" />
@@ -311,7 +311,7 @@ function paginationLabel(label: string): string {
                             <button
                                 v-if="editingCategory"
                                 type="button"
-                                class="min-h-[44px] rounded-md px-3 text-sm font-semibold text-[#5C3317] hover:bg-[#FDF8F3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#99431A]"
+                                class="min-h-11 rounded-md px-3 text-sm font-semibold text-artisan-brown hover:bg-artisan-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-artisan-primary-hover"
                                 @click="resetCategoryForm"
                             >
                                 Batal
@@ -319,57 +319,57 @@ function paginationLabel(label: string): string {
                         </div>
                     </form>
 
-                    <ul v-if="categories.length" class="divide-y divide-[#EADBCE]">
+                    <ul v-if="categories.length" class="divide-y divide-artisan-border">
                         <li v-for="category in categories" :key="category.id" class="flex items-center justify-between gap-3 py-2.5">
                             <div class="min-w-0">
-                                <p class="truncate text-sm font-semibold text-[#5C3317]">{{ category.name }}</p>
-                                <p class="text-xs text-[#6B5E56]">{{ category.is_active ? 'Aktif' : 'Nonaktif' }}</p>
+                                <p class="truncate text-sm font-semibold text-artisan-brown">{{ category.name }}</p>
+                                <p class="text-xs text-artisan-muted-contrast">{{ category.is_active ? 'Aktif' : 'Nonaktif' }}</p>
                             </div>
                             <button
                                 type="button"
                                 :aria-label="`Ubah kategori ${category.name}`"
-                                class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md text-[#5C3317] hover:bg-[#FDF8F3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#99431A]"
+                                class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-artisan-brown hover:bg-artisan-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-artisan-primary-hover"
                                 @click="editCategory(category)"
                             >
                                 <Pencil class="h-4 w-4" aria-hidden="true" />
                             </button>
                         </li>
                     </ul>
-                    <p v-else class="rounded-md bg-[#FDF8F3] p-3 text-sm text-[#5C3317]">
+                    <p v-else class="rounded-md bg-artisan-cream p-3 text-sm text-artisan-brown">
                         Belum ada kategori. Tambahkan kategori agar pengeluaran dapat dicatat.
                     </p>
                 </section>
             </section>
 
-            <section class="space-y-4 rounded-lg border border-[#EADBCE] bg-white p-5" aria-labelledby="expense-history-heading">
+            <section class="space-y-4 rounded-lg border border-artisan-border bg-white p-5" aria-labelledby="expense-history-heading">
                 <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
                     <div>
-                        <h2 id="expense-history-heading" class="font-serif text-lg font-bold text-[#5C3317]">Riwayat pengeluaran</h2>
-                        <p class="mt-1 text-sm text-[#7A6F68]">Total sesuai filter: {{ formatRupiahExact(totalFilteredExpenses) }}</p>
+                        <h2 id="expense-history-heading" class="font-serif text-lg font-bold text-artisan-brown">Riwayat pengeluaran</h2>
+                        <p class="mt-1 text-sm text-artisan-muted">Total sesuai filter: {{ formatRupiahExact(totalFilteredExpenses) }}</p>
                     </div>
                 </div>
 
                 <form class="grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(12rem,1fr)_repeat(3,minmax(9rem,0.7fr))_auto]" @submit.prevent="applyFilters">
                     <div class="space-y-1">
-                        <label for="expense-search" class="text-xs font-semibold text-[#5C3317]">Cari keterangan</label>
+                        <label for="expense-search" class="text-xs font-semibold text-artisan-brown">Cari keterangan</label>
                         <input
                             id="expense-search"
                             v-model="filterForm.search"
                             type="search"
-                            class="min-h-[44px] w-full rounded-md border border-[#CDBBAE] px-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#99431A]"
+                            class="min-h-11 w-full rounded-md border border-artisan-border-warm px-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-artisan-primary-hover"
                         />
                     </div>
                     <div class="space-y-1">
-                        <label for="expense-from" class="text-xs font-semibold text-[#5C3317]">Dari tanggal</label>
-                        <input id="expense-from" v-model="filterForm.from_date" type="date" class="min-h-[44px] w-full rounded-md border border-[#CDBBAE] px-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#99431A]" />
+                        <label for="expense-from" class="text-xs font-semibold text-artisan-brown">Dari tanggal</label>
+                        <input id="expense-from" v-model="filterForm.from_date" type="date" class="min-h-11 w-full rounded-md border border-artisan-border-warm px-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-artisan-primary-hover" />
                     </div>
                     <div class="space-y-1">
-                        <label for="expense-to" class="text-xs font-semibold text-[#5C3317]">Sampai tanggal</label>
-                        <input id="expense-to" v-model="filterForm.to_date" type="date" class="min-h-[44px] w-full rounded-md border border-[#CDBBAE] px-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#99431A]" />
+                        <label for="expense-to" class="text-xs font-semibold text-artisan-brown">Sampai tanggal</label>
+                        <input id="expense-to" v-model="filterForm.to_date" type="date" class="min-h-11 w-full rounded-md border border-artisan-border-warm px-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-artisan-primary-hover" />
                     </div>
                     <div class="space-y-1">
-                        <label for="expense-filter-category" class="text-xs font-semibold text-[#5C3317]">Kategori</label>
-                        <select id="expense-filter-category" v-model="filterForm.category_id" class="min-h-[44px] w-full rounded-md border border-[#CDBBAE] px-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#99431A]">
+                        <label for="expense-filter-category" class="text-xs font-semibold text-artisan-brown">Kategori</label>
+                        <select id="expense-filter-category" v-model="filterForm.category_id" class="min-h-11 w-full rounded-md border border-artisan-border-warm px-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-artisan-primary-hover">
                             <option :value="null">Semua kategori</option>
                             <option v-for="category in categories" :key="category.id" :value="category.id">{{ category.name }}</option>
                         </select>
@@ -377,7 +377,7 @@ function paginationLabel(label: string): string {
                     <button
                         type="submit"
                         :disabled="filterForm.processing"
-                        class="min-h-[44px] self-end rounded-md bg-[#5C3317] px-4 py-2 text-sm font-bold text-white hover:bg-[#44250F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#99431A] disabled:cursor-not-allowed disabled:opacity-60"
+                        class="min-h-11 self-end rounded-md bg-artisan-brown px-4 py-2 text-sm font-bold text-white hover:bg-artisan-brown-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-artisan-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
                     >
                         {{ filterForm.processing ? 'Memuat...' : 'Terapkan' }}
                     </button>
@@ -386,7 +386,7 @@ function paginationLabel(label: string): string {
                 <div v-if="expenses.data.length" class="overflow-x-auto">
                     <table class="w-full min-w-[42rem] border-collapse text-left text-sm">
                         <thead>
-                            <tr class="border-b border-[#CDBBAE] text-xs text-[#5C3317]">
+                            <tr class="border-b border-artisan-border-warm text-xs text-artisan-brown">
                                 <th scope="col" class="px-3 py-3 font-bold">Tanggal</th>
                                 <th scope="col" class="px-3 py-3 font-bold">Kategori</th>
                                 <th scope="col" class="px-3 py-3 font-bold">Keterangan</th>
@@ -394,22 +394,22 @@ function paginationLabel(label: string): string {
                                 <th scope="col" class="px-3 py-3 text-right font-bold">Aksi</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-[#EADBCE]">
+                        <tbody class="divide-y divide-artisan-border">
                             <tr v-for="expense in expenses.data" :key="expense.id" class="align-top">
-                                <td class="whitespace-nowrap px-3 py-3 text-[#2C2420]">{{ expense.expense_date }}</td>
-                                <td class="px-3 py-3 text-[#2C2420]">{{ expense.category?.name }}</td>
+                                <td class="whitespace-nowrap px-3 py-3 text-artisan-text">{{ expense.expense_date }}</td>
+                                <td class="px-3 py-3 text-artisan-text">{{ expense.category?.name }}</td>
                                 <td class="max-w-sm px-3 py-3">
-                                    <p class="font-semibold text-[#2C2420]">{{ expense.description }}</p>
-                                    <p v-if="expense.notes" class="mt-1 break-words text-xs text-[#6B5E56]">{{ expense.notes }}</p>
+                                    <p class="font-semibold text-artisan-text">{{ expense.description }}</p>
+                                    <p v-if="expense.notes" class="mt-1 break-words text-xs text-artisan-muted-contrast">{{ expense.notes }}</p>
                                 </td>
-                                <td class="whitespace-nowrap px-3 py-3 text-right font-semibold text-[#5C3317]">
+                                <td class="whitespace-nowrap px-3 py-3 text-right font-semibold text-artisan-brown">
                                     {{ formatRupiahExact(expense.amount) }}
                                 </td>
                                 <td class="px-3 py-2 text-right">
                                     <button
                                         type="button"
                                         :aria-label="`Koreksi pengeluaran ${expense.description}`"
-                                        class="inline-flex min-h-[44px] items-center justify-center gap-1 rounded-md px-3 text-xs font-semibold text-[#99431A] hover:bg-[#FDF8F3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#99431A]"
+                                        class="inline-flex min-h-11 items-center justify-center gap-1 rounded-md px-3 text-xs font-semibold text-artisan-primary-hover hover:bg-artisan-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-artisan-primary-hover"
                                         @click="editExpense(expense)"
                                     >
                                         <Pencil class="h-4 w-4" aria-hidden="true" />
@@ -426,21 +426,21 @@ function paginationLabel(label: string): string {
                                 v-if="link.url"
                                 :href="link.url"
                                 :aria-current="link.active ? 'page' : undefined"
-                                class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border px-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#99431A]"
-                                :class="link.active ? 'border-[#B35425] bg-[#B35425] text-white' : 'border-[#CDBBAE] text-[#5C3317] hover:bg-[#FDF8F3]'"
+                                class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border px-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-artisan-primary-hover"
+                                :class="link.active ? 'border-artisan-primary bg-artisan-primary text-white' : 'border-artisan-border-warm text-artisan-brown hover:bg-artisan-cream'"
                             >
                                 {{ paginationLabel(link.label) }}
                             </Link>
                             <span
                                 v-else
-                                class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border border-[#EADBCE] px-3 text-sm text-[#6B5E56]"
+                                class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border border-artisan-border px-3 text-sm text-artisan-muted-contrast"
                             >
                                 {{ paginationLabel(link.label) }}
                             </span>
                         </template>
                     </nav>
                 </div>
-                <p v-else class="rounded-md bg-[#FDF8F3] p-4 text-sm text-[#5C3317]">
+                <p v-else class="rounded-md bg-artisan-cream p-4 text-sm text-artisan-brown">
                     Tidak ada pengeluaran yang cocok dengan filter. Ubah rentang tanggal atau catat pengeluaran baru.
                 </p>
             </section>
