@@ -17,7 +17,6 @@ class StoreProductRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255', Rule::unique('products', 'name')],
             'description' => ['nullable', 'string', 'max:1000'],
-            'base_hpp' => ['required', 'numeric', 'min:0', 'max:99999999'],
             'is_active' => ['required', 'boolean'],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:9999'],
         ];
@@ -28,8 +27,6 @@ class StoreProductRequest extends FormRequest
         return [
             'name.required' => 'Nama varian produk wajib diisi.',
             'name.unique' => 'Nama varian produk sudah terdaftar.',
-            'base_hpp.required' => 'HPP dasar per pcs wajib diisi.',
-            'base_hpp.min' => 'HPP tidak boleh bernilai negatif.',
         ];
     }
 }

@@ -25,7 +25,6 @@ class ProductSeeder extends Seeder
                 ['name' => $variant['name']],
                 [
                     'description' => null,
-                    'base_hpp' => 0,
                     'is_active' => true,
                     'sort_order' => $variant['sort_order'],
                 ]
@@ -48,11 +47,7 @@ class ProductSeeder extends Seeder
                 [
                     'name' => $pkg['name'],
                     'allow_mix' => $pkg['allow_mix'],
-                    'default_packaging_cost' => 0,
-                    'default_additional_cost' => 0,
-                    'mix_target_margin' => 0.3000,
                     'mix_selling_price' => null,
-                    'is_mix_manual_price' => false,
                     'is_active' => true,
                     'sort_order' => $pkg['sort_order'],
                 ]
@@ -68,14 +63,7 @@ class ProductSeeder extends Seeder
                         'package_id' => $package->id,
                     ],
                     [
-                        'hpp_per_unit' => 0,
-                        'packaging_cost' => 0,
-                        'additional_cost' => 0,
-                        'hpp_total' => 0,
-                        'target_margin' => 0.3000,
-                        'recommended_price' => 0,
                         'selling_price' => 0,
-                        'is_manual_price' => false,
                         'is_active' => true,
                     ]
                 );

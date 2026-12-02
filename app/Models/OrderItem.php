@@ -21,7 +21,6 @@ class OrderItem extends Model
         'is_mix',
         'quantity',
         'unit_price_snapshot',
-        'hpp_snapshot',
         'subtotal',
         'notes',
     ];
@@ -33,7 +32,6 @@ class OrderItem extends Model
             'is_mix' => 'boolean',
             'quantity' => 'integer',
             'unit_price_snapshot' => 'decimal:2',
-            'hpp_snapshot' => 'decimal:2',
             'subtotal' => 'decimal:2',
         ];
     }

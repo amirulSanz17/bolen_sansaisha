@@ -8,6 +8,7 @@ use App\Models\ProductPrice;
 use App\Models\User;
 use Database\Seeders\ProductSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class ProductAndPricingTest extends TestCase
@@ -15,6 +16,7 @@ class ProductAndPricingTest extends TestCase
     use RefreshDatabase;
 
     private User $owner;
+
     private User $staff;
 
     protected function setUp(): void
@@ -37,7 +39,15 @@ class ProductAndPricingTest extends TestCase
     public function test_owner_can_access_products_and_pricing_pages(): void
     {
         $this->actingAs($this->owner)->get('/owner/products')->assertStatus(200);
-        $this->actingAs($this->owner)->get('/owner/pricing')->assertStatus(200);
+        $this->actingAs($this->owner)
+            ->get('/owner/pricing')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Owner/Pricing/Index')
+                ->has('products', 5)
+                ->has('packages', 5)
+                ->has('prices', 25)
+            );
     }
 
     public function test_staff_cannot_access_owner_product_or_pricing_endpoints(): void
@@ -50,22 +60,12 @@ class ProductAndPricingTest extends TestCase
 
         $this->actingAs($this->staff)->post('/owner/products', [
             'name' => 'Varian Ilegal',
-            'base_hpp' => 2000,
             'is_active' => true,
         ])->assertStatus(403);
 
         $this->actingAs($this->staff)->put("/owner/pricing/{$product->id}/{$package->id}", [
-            'hpp_per_unit' => 2000,
-            'packaging_cost' => 500,
-            'additional_cost' => 0,
-            'target_margin_percent' => 30,
-            'is_manual_price' => false,
+            'selling_price' => 3500,
             'is_active' => true,
-        ])->assertStatus(403);
-
-        $this->actingAs($this->staff)->postJson('/owner/pricing/simulate-mix', [
-            'package_id' => $package->id,
-            'composition' => [$product->id => 1],
         ])->assertStatus(403);
     }
 
@@ -75,10 +75,7 @@ class ProductAndPricingTest extends TestCase
             'name' => 'Isi 4',
             'quantity' => 4,
             'allow_mix' => true,
-            'default_packaging_cost' => 1000,
-            'default_additional_cost' => 0,
-            'mix_target_margin_percent' => 30,
-            'is_mix_manual_price' => false,
+            'mix_selling_price' => 10000,
             'is_active' => true,
         ]);
 
@@ -86,48 +83,48 @@ class ProductAndPricingTest extends TestCase
         $this->assertDatabaseMissing('product_packages', ['quantity' => 4]);
     }
 
-    public function test_owner_can_set_recommended_price_and_manual_override(): void
+    public function test_owner_can_set_a_manual_mix_price_and_disabling_mix_clears_it(): void
+    {
+        $package = ProductPackage::where('quantity', 5)->firstOrFail();
+
+        $this->actingAs($this->owner)->put("/owner/packages/{$package->id}", [
+            'name' => $package->name,
+            'quantity' => $package->quantity,
+            'allow_mix' => true,
+            'mix_selling_price' => '25000.00',
+            'is_active' => true,
+            'sort_order' => $package->sort_order,
+        ])->assertRedirect();
+
+        $this->assertSame('25000.00', $package->fresh()->mix_selling_price);
+
+        $this->actingAs($this->owner)->put("/owner/packages/{$package->id}", [
+            'name' => $package->name,
+            'quantity' => $package->quantity,
+            'allow_mix' => false,
+            'mix_selling_price' => '25000.00',
+            'is_active' => true,
+            'sort_order' => $package->sort_order,
+        ])->assertRedirect();
+
+        $this->assertNull($package->fresh()->mix_selling_price);
+    }
+
+    public function test_owner_can_set_a_manual_variant_price(): void
     {
         $product = Product::first();
         $satuan = ProductPackage::where('quantity', 1)->first();
 
-        // Recommended mode: HPP 2000, margin 40% => 3333.33
         $this->actingAs($this->owner)->put("/owner/pricing/{$product->id}/{$satuan->id}", [
-            'hpp_per_unit' => 2000,
-            'packaging_cost' => 0,
-            'additional_cost' => 0,
-            'target_margin_percent' => 40,
-            'is_manual_price' => false,
-            'selling_price' => 0,
+            'selling_price' => '3500.00',
             'is_active' => true,
         ])->assertRedirect();
 
         $this->assertDatabaseHas('product_prices', [
             'product_id' => $product->id,
             'package_id' => $satuan->id,
-            'hpp_total' => 2000.00,
-            'recommended_price' => 3333.33,
-            'selling_price' => 3333.33,
-            'is_manual_price' => false,
-        ]);
-
-        // Manual override mode: selling_price = 3500 while keeping recommended_price = 3333.33
-        $this->actingAs($this->owner)->put("/owner/pricing/{$product->id}/{$satuan->id}", [
-            'hpp_per_unit' => 2000,
-            'packaging_cost' => 0,
-            'additional_cost' => 0,
-            'target_margin_percent' => 40,
-            'is_manual_price' => true,
-            'selling_price' => 3500,
-            'is_active' => true,
-        ])->assertRedirect();
-
-        $this->assertDatabaseHas('product_prices', [
-            'product_id' => $product->id,
-            'package_id' => $satuan->id,
-            'recommended_price' => 3333.33,
             'selling_price' => 3500.00,
-            'is_manual_price' => true,
+            'is_active' => true,
         ]);
 
         $this->assertDatabaseHas('activity_logs', [
@@ -136,69 +133,28 @@ class ProductAndPricingTest extends TestCase
         ]);
     }
 
-    public function test_owner_can_update_product_base_hpp_and_sync_prices(): void
+    public function test_owner_can_update_product_details_without_changing_manual_prices(): void
     {
         $product = Product::first();
+        $package = ProductPackage::where('quantity', 1)->first();
+        ProductPrice::query()
+            ->where('product_id', $product->id)
+            ->where('package_id', $package->id)
+            ->update(['selling_price' => 3500]);
 
         $this->actingAs($this->owner)->put("/owner/products/{$product->id}", [
             'name' => $product->name,
             'description' => 'Diperbarui',
-            'base_hpp' => 2000,
             'is_active' => true,
             'sort_order' => 1,
-            'sync_prices' => true,
         ])->assertRedirect(route('owner.products.index'));
 
-        $satuan = ProductPackage::where('quantity', 1)->first();
-        $price = ProductPrice::where('product_id', $product->id)->where('package_id', $satuan->id)->first();
-
-        $this->assertEquals(2000.00, (float) $price->hpp_total);
-        // Default seeded target_margin is 0.3000 => 2000 / 0.7 = 2857.14
-        $this->assertEquals(2857.14, (float) $price->recommended_price);
-    }
-
-    public function test_mix_simulation_endpoint_validates_composition_and_returns_breakdown(): void
-    {
-        $products = Product::orderBy('id')->get();
-        foreach ($products as $p) {
-            $p->update(['base_hpp' => 2000]);
-        }
-
-        $pack5 = ProductPackage::where('quantity', 5)->first();
-
-        // Invalid total (4 pcs != 5)
-        $this->actingAs($this->owner)->postJson('/owner/pricing/simulate-mix', [
-            'package_id' => $pack5->id,
-            'composition' => [
-                $products[0]->id => 2,
-                $products[1]->id => 2,
-            ],
-        ])->assertStatus(422);
-
-        // Valid total (5 pcs == 5)
-        $response = $this->actingAs($this->owner)->postJson('/owner/pricing/simulate-mix', [
-            'package_id' => $pack5->id,
-            'composition' => [
-                $products[0]->id => 2,
-                $products[1]->id => 1,
-                $products[2]->id => 1,
-                $products[3]->id => 1,
-            ],
-            'packaging_cost' => 1000,
-            'additional_cost' => 500,
-            'target_margin_percent' => 40,
-        ]);
-
-        // 5 * 2000 + 1000 + 500 = 11500; 11500 / 0.6 = 19166.67
-        $response->assertStatus(200)
-            ->assertJson([
-                'ok' => true,
-                'data' => [
-                    'total_pieces' => 5,
-                    'items_hpp' => 10000,
-                    'hpp_total' => 11500,
-                    'recommended_price' => 19166.67,
-                ],
-            ]);
+        $this->assertSame(
+            '3500.00',
+            ProductPrice::query()
+                ->where('product_id', $product->id)
+                ->where('package_id', $package->id)
+                ->value('selling_price')
+        );
     }
 }

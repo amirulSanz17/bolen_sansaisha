@@ -134,7 +134,7 @@ const submit = () => {
                                 />
                                 <div>
                                     <span class="text-xs font-bold text-artisan-brown block">Pemilik (Owner)</span>
-                                    <span class="text-[11px] text-artisan-muted block mt-0.5">Akses penuh: kelola produk, harga, HPP, laporan keuangan, dan staf.</span>
+                                    <span class="text-[11px] text-artisan-muted block mt-0.5">Akses penuh untuk katalog, pesanan, pembayaran, laporan, dan pengelolaan staf.</span>
                                 </div>
                             </label>
                         </div>

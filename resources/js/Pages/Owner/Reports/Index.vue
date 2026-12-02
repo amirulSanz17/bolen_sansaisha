@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { Head, Link, useForm } from '@inertiajs/vue3';
+import { Head, useForm } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import { formatRupiahExact } from '@/utils/currency';
 
@@ -20,14 +20,8 @@ interface ReportProps {
         receivedPayments: number;
         refundedPayments: number;
         netPayments: number;
-        currentReceivables: number;
-        costOfGoods: number;
-        grossProfit: number;
-        operatingExpenses: number;
-        estimatedOperatingProfit: number;
         deliveredOrderCount: number;
     };
-    expenseCategories: Array<{ id: number; name: string; total: number }>;
 }
 
 const props = defineProps<ReportProps>();
@@ -68,12 +62,6 @@ function applyFilters(): void {
                         Omzet mengikuti pesanan yang telah diserahkan. Laporan ini untuk pemantauan operasional, bukan pembukuan pajak.
                     </p>
                 </div>
-                <Link
-                    href="/owner/expenses"
-                    class="inline-flex min-h-11 items-center justify-center rounded-lg border border-artisan-border bg-white px-4 py-2 text-sm font-semibold text-artisan-brown transition-colors hover:bg-artisan-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-artisan-primary-hover"
-                >
-                    Kelola pengeluaran
-                </Link>
             </header>
 
             <form class="grid gap-4 rounded-lg border border-artisan-border bg-white p-5 sm:grid-cols-2 xl:grid-cols-[minmax(13rem,0.8fr)_minmax(12rem,1fr)_minmax(12rem,1fr)_auto]" @submit.prevent="applyFilters">
@@ -143,33 +131,22 @@ function applyFilters(): void {
                         <h2 id="period-heading" class="font-serif text-lg font-bold text-artisan-brown">Ringkasan periode</h2>
                         <p class="text-sm text-artisan-muted-contrast">{{ periodLabel }}, {{ summary.deliveredOrderCount }} pesanan diserahkan</p>
                     </div>
-                    <p class="text-xs text-artisan-muted-contrast">Piutang aktif menunjukkan saldo saat ini, tidak dibatasi periode.</p>
                 </div>
 
-                <div class="grid gap-4 lg:grid-cols-3">
+                <div class="grid gap-4 sm:grid-cols-2">
                     <article class="rounded-lg border border-artisan-border bg-white p-5">
                         <p class="text-sm font-semibold text-artisan-muted-contrast">Omzet pesanan diserahkan</p>
                         <p class="mt-2 font-serif text-2xl font-bold text-artisan-brown">{{ formatRupiahExact(summary.revenue) }}</p>
                     </article>
                     <article class="rounded-lg border border-artisan-border bg-artisan-surface-soft p-5">
-                        <p class="text-sm font-semibold text-artisan-brown">Laba kotor</p>
-                        <p class="mt-2 font-serif text-2xl font-bold text-artisan-brown">{{ formatRupiahExact(summary.grossProfit) }}</p>
-                        <p class="mt-1 text-xs text-artisan-brown">Omzet dikurangi HPP snapshot item</p>
-                    </article>
-                    <article class="rounded-lg border border-artisan-primary bg-artisan-primary p-5 text-white">
-                        <p class="text-sm font-semibold text-white">Estimasi laba operasional</p>
-                        <p class="mt-2 font-serif text-2xl font-bold text-white">{{ formatRupiahExact(summary.estimatedOperatingProfit) }}</p>
-                        <p class="mt-1 text-xs text-white">Laba kotor dikurangi pengeluaran tercatat</p>
+                        <p class="text-sm font-semibold text-artisan-brown">Pembayaran diterima</p>
+                        <p class="mt-2 font-serif text-2xl font-bold text-artisan-brown">{{ formatRupiahExact(summary.receivedPayments) }}</p>
+                        <p class="mt-1 text-xs text-artisan-brown">Berdasarkan tanggal penerimaan</p>
                     </article>
                 </div>
             </section>
 
-            <section aria-label="Rincian indikator keuangan" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                <article class="rounded-lg border border-artisan-border bg-white p-4">
-                    <h3 class="text-sm font-semibold text-artisan-brown">Pembayaran diterima</h3>
-                    <p class="mt-2 text-lg font-bold text-artisan-text">{{ formatRupiahExact(summary.receivedPayments) }}</p>
-                    <p class="mt-1 text-xs text-artisan-muted-contrast">Berdasarkan tanggal pembayaran</p>
-                </article>
+            <section aria-label="Rincian pembayaran" class="grid gap-3 sm:grid-cols-2">
                 <article class="rounded-lg border border-artisan-border bg-white p-4">
                     <h3 class="text-sm font-semibold text-artisan-brown">Refund</h3>
                     <p class="mt-2 text-lg font-bold text-artisan-text">{{ formatRupiahExact(summary.refundedPayments) }}</p>
@@ -180,53 +157,6 @@ function applyFilters(): void {
                     <p class="mt-2 text-lg font-bold text-artisan-text">{{ formatRupiahExact(summary.netPayments) }}</p>
                     <p class="mt-1 text-xs text-artisan-muted-contrast">Penerimaan dikurangi refund</p>
                 </article>
-                <article class="rounded-lg border border-artisan-border bg-white p-4">
-                    <h3 class="text-sm font-semibold text-artisan-brown">Piutang aktif saat ini</h3>
-                    <p class="mt-2 text-lg font-bold text-artisan-text">{{ formatRupiahExact(summary.currentReceivables) }}</p>
-                    <p class="mt-1 text-xs text-artisan-muted-contrast">Saldo tagihan pesanan yang belum dibatalkan</p>
-                </article>
-                <article class="rounded-lg border border-artisan-border bg-white p-4">
-                    <h3 class="text-sm font-semibold text-artisan-brown">HPP penjualan</h3>
-                    <p class="mt-2 text-lg font-bold text-artisan-text">{{ formatRupiahExact(summary.costOfGoods) }}</p>
-                    <p class="mt-1 text-xs text-artisan-muted-contrast">HPP snapshot dikali jumlah item terjual</p>
-                </article>
-                <article class="rounded-lg border border-artisan-border bg-white p-4">
-                    <h3 class="text-sm font-semibold text-artisan-brown">Pengeluaran operasional</h3>
-                    <p class="mt-2 text-lg font-bold text-artisan-text">{{ formatRupiahExact(summary.operatingExpenses) }}</p>
-                    <p class="mt-1 text-xs text-artisan-muted-contrast">Tanggal pengeluaran dalam periode</p>
-                </article>
-            </section>
-
-            <section class="space-y-3 rounded-lg border border-artisan-border bg-white p-5" aria-labelledby="expense-breakdown-heading">
-                <div class="flex flex-wrap items-end justify-between gap-3">
-                    <div>
-                        <h2 id="expense-breakdown-heading" class="font-serif text-lg font-bold text-artisan-brown">Pengeluaran per kategori</h2>
-                        <p class="mt-1 text-sm text-artisan-muted-contrast">Total biaya yang tercatat pada rentang laporan.</p>
-                    </div>
-                    <Link href="/owner/expenses" class="min-h-11 inline-flex items-center rounded-md px-3 text-sm font-semibold text-artisan-primary-hover hover:bg-artisan-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-artisan-primary-hover">
-                        Buka pengeluaran
-                    </Link>
-                </div>
-
-                <div v-if="expenseCategories.length" class="overflow-x-auto">
-                    <table class="w-full min-w-[24rem] border-collapse text-left text-sm">
-                        <thead>
-                            <tr class="border-b border-artisan-border-warm text-xs text-artisan-brown">
-                                <th scope="col" class="px-3 py-3 font-bold">Kategori</th>
-                                <th scope="col" class="px-3 py-3 text-right font-bold">Total</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-artisan-border">
-                            <tr v-for="category in expenseCategories" :key="category.id">
-                                <th scope="row" class="px-3 py-3 font-medium text-artisan-text">{{ category.name }}</th>
-                                <td class="px-3 py-3 text-right font-semibold text-artisan-brown">{{ formatRupiahExact(category.total) }}</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-                <p v-else class="rounded-md bg-artisan-cream p-4 text-sm text-artisan-brown">
-                    Belum ada pengeluaran pada periode ini. Catat pengeluaran untuk melihat rincian kategori.
-                </p>
             </section>
         </div>
     </AppLayout>

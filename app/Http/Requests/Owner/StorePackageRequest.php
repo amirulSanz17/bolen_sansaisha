@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Owner;
 
+use App\Models\ProductPackage;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -16,13 +17,9 @@ class StorePackageRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:50'],
-            'quantity' => ['required', 'integer', 'min:1', 'max:100', Rule::notIn([4]), Rule::unique('product_packages', 'quantity')],
+            'quantity' => ['required', 'integer', Rule::in(ProductPackage::ALLOWED_QUANTITIES), Rule::unique('product_packages', 'quantity')],
             'allow_mix' => ['required', 'boolean'],
-            'default_packaging_cost' => ['required', 'numeric', 'min:0', 'max:99999999'],
-            'default_additional_cost' => ['required', 'numeric', 'min:0', 'max:99999999'],
-            'mix_target_margin_percent' => ['required', 'numeric', 'min:0', 'max:95'],
-            'is_mix_manual_price' => ['required', 'boolean'],
-            'mix_selling_price' => ['nullable', 'numeric', 'min:0', 'max:99999999'],
+            'mix_selling_price' => ['nullable', 'numeric', 'decimal:0,2', 'min:0', 'max:99999999'],
             'is_active' => ['required', 'boolean'],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:9999'],
         ];
@@ -31,9 +28,8 @@ class StorePackageRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'quantity.not_in' => 'Paket isi 4 tidak diperbolehkan sesuai aturan usaha Bolen Sansaisha.',
+            'quantity.in' => 'Ukuran paket hanya dapat berupa satuan, isi 5, isi 6, isi 8, atau isi 10.',
             'quantity.unique' => 'Ukuran paket dengan jumlah isi tersebut sudah ada.',
-            'mix_target_margin_percent.max' => 'Target margin maksimal adalah 95%.',
         ];
     }
 }

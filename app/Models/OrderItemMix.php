@@ -17,14 +17,12 @@ class OrderItemMix extends Model
         'product_id',
         'product_name_snapshot',
         'quantity',
-        'hpp_per_unit_snapshot',
     ];
 
     protected function casts(): array
     {
         return [
             'quantity' => 'integer',
-            'hpp_per_unit_snapshot' => 'decimal:2',
         ];
     }
 

@@ -12,18 +12,15 @@ use App\Models\Product;
 use App\Models\ProductPackage;
 use App\Models\ProductPrice;
 use App\Models\User;
-use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 use InvalidArgumentException;
 
 class OrderService
 {
     public function __construct(
-        private readonly HppCalculatorService $hppCalculator,
+        private readonly MixCompositionService $mixCompositionService,
         private readonly ActivityLogService $activityLog,
-        private readonly PaymentService $paymentService,
-        private readonly InternalNotificationService $internalNotifications
+        private readonly PaymentService $paymentService
     ) {}
 
     /**
@@ -50,11 +47,11 @@ class OrderService
     }
 
     /**
-     * Create a POS or PO order atomically with historical price and HPP snapshots.
+     * Create a POS or PO order atomically with historical price snapshots.
      */
     public function createOrder(User $actor, array $data): Order
     {
-        $order = DB::transaction(function () use ($actor, $data): Order {
+        return DB::transaction(function () use ($actor, $data): Order {
             $type = $data['type'];
             $orderDate = $data['order_date'] ?? now()->toDateString();
             $deliveryDate = $type === 'pos' ? $orderDate : ($data['delivery_date'] ?? null);
@@ -72,11 +69,11 @@ class OrderService
             }
 
             $preparedItems = [];
-            $subtotal = 0.0;
+            $subtotalCents = 0;
 
             foreach ($itemsInput as $rawItem) {
                 $package = ProductPackage::find($rawItem['package_id'] ?? null);
-                if (! $package || ! $package->is_active || $package->quantity === 4) {
+                if (! $package || ! $package->is_active || ! in_array($package->quantity, ProductPackage::ALLOWED_QUANTITIES, true)) {
                     throw new InvalidArgumentException('Ukuran paket tidak valid atau sedang nonaktif.');
                 }
 
@@ -91,18 +88,17 @@ class OrderService
                     if (! $package->allow_mix) {
                         throw new InvalidArgumentException("Paket {$package->name} tidak mendukung komposisi campuran.");
                     }
-                    if ($package->mix_selling_price === null || (float) $package->mix_selling_price <= 0) {
+                    if ($package->mix_selling_price === null || $this->toMinorUnits($package->mix_selling_price) <= 0) {
                         throw new InvalidArgumentException("Harga jual paket campuran {$package->name} belum diatur oleh Pemilik.");
                     }
 
-                    $mixCalc = $this->hppCalculator->calculateMixHpp(
+                    $mixComposition = $this->mixCompositionService->validateComposition(
                         $package,
                         $rawItem['mix_composition'] ?? []
                     );
 
-                    $unitPrice = (float) $package->mix_selling_price;
-                    $hppSnapshot = (float) $mixCalc['hpp_total'];
-                    $lineSubtotal = round($unitPrice * $qty, 2);
+                    $unitPrice = $package->mix_selling_price;
+                    $lineSubtotalCents = $this->toMinorUnits($unitPrice) * $qty;
 
                     $preparedItems[] = [
                         'product_id' => null,
@@ -113,10 +109,9 @@ class OrderService
                         'is_mix' => true,
                         'quantity' => $qty,
                         'unit_price_snapshot' => $unitPrice,
-                        'hpp_snapshot' => $hppSnapshot,
-                        'subtotal' => $lineSubtotal,
+                        'subtotal' => $this->fromMinorUnits($lineSubtotalCents),
                         'notes' => $rawItem['notes'] ?? null,
-                        'mix_items' => $mixCalc['items'],
+                        'mix_items' => $mixComposition['items'],
                     ];
                 } else {
                     $product = Product::find($rawItem['product_id'] ?? null);
@@ -129,15 +124,14 @@ class OrderService
                         ->where('package_id', $package->id)
                         ->first();
 
-                    if (! $price || ! $price->is_active || (float) $price->selling_price <= 0) {
+                    if (! $price || ! $price->is_active || $this->toMinorUnits($price->selling_price) <= 0) {
                         throw new InvalidArgumentException(
                             "Harga jual untuk {$product->name} ({$package->name}) belum diatur oleh Pemilik."
                         );
                     }
 
-                    $unitPrice = (float) $price->selling_price;
-                    $hppSnapshot = (float) $price->hpp_total;
-                    $lineSubtotal = round($unitPrice * $qty, 2);
+                    $unitPrice = $price->selling_price;
+                    $lineSubtotalCents = $this->toMinorUnits($unitPrice) * $qty;
 
                     $preparedItems[] = [
                         'product_id' => $product->id,
@@ -148,22 +142,24 @@ class OrderService
                         'is_mix' => false,
                         'quantity' => $qty,
                         'unit_price_snapshot' => $unitPrice,
-                        'hpp_snapshot' => $hppSnapshot,
-                        'subtotal' => $lineSubtotal,
+                        'subtotal' => $this->fromMinorUnits($lineSubtotalCents),
                         'notes' => $rawItem['notes'] ?? null,
                         'mix_items' => [],
                     ];
                 }
 
-                $subtotal = round($subtotal + $lineSubtotal, 2);
+                $subtotalCents += $lineSubtotalCents;
             }
 
-            $discount = round((float) ($data['discount'] ?? 0), 2);
-            if ($discount < 0 || $discount > $subtotal) {
+            $discountCents = $this->toMinorUnits($data['discount'] ?? '0');
+            if ($discountCents > $subtotalCents) {
                 throw new InvalidArgumentException('Diskon tidak boleh negatif atau melebihi subtotal pesanan.');
             }
 
-            $totalAmount = round($subtotal - $discount, 2);
+            $totalCents = $subtotalCents - $discountCents;
+            $subtotal = $this->fromMinorUnits($subtotalCents);
+            $discount = $this->fromMinorUnits($discountCents);
+            $totalAmount = $this->fromMinorUnits($totalCents);
             $initialStatus = $type === 'pos' ? 'selesai' : 'pending';
 
             $order = Order::create([
@@ -196,7 +192,6 @@ class OrderService
                         'product_id' => $mixRow['product_id'],
                         'product_name_snapshot' => $mixRow['product_name'],
                         'quantity' => $mixRow['quantity'],
-                        'hpp_per_unit_snapshot' => $mixRow['hpp_per_unit'],
                     ]);
                 }
             }
@@ -236,7 +231,7 @@ class OrderService
                 ['type' => $type, 'total_amount' => $totalAmount]
             );
 
-            if (preg_match('/[1-9]/', (string) ($data['initial_payment_amount'] ?? '0')) === 1) {
+            if ($this->toMinorUnits($data['initial_payment_amount'] ?? '0') > 0) {
                 $this->paymentService->recordPayment($actor, $order, [
                     'transaction_type' => 'payment',
                     'amount' => $data['initial_payment_amount'],
@@ -247,12 +242,6 @@ class OrderService
 
             return $order->fresh(['customer', 'items.mixItems', 'delivery', 'statusHistories.user', 'payments.user']);
         });
-
-        DB::afterCommit(function () use ($order): void {
-            $this->runNotificationSafely('order_created', $order->id);
-        });
-
-        return $order;
     }
 
     /**
@@ -307,12 +296,6 @@ class OrderService
             return $order->fresh(['customer', 'items.mixItems', 'delivery', 'statusHistories.user']);
         });
 
-        if ($updatedOrder->status === 'siap' || $updatedOrder->delivery?->delivery_status === 'siap') {
-            DB::afterCommit(function () use ($updatedOrder): void {
-                $this->runNotificationSafely('ready_for_pickup', $updatedOrder->id);
-            });
-        }
-
         return $updatedOrder;
     }
 
@@ -362,32 +345,7 @@ class OrderService
             return $delivery;
         });
 
-        if ($delivery->delivery_status === 'siap') {
-            DB::afterCommit(function () use ($order): void {
-                $this->runNotificationSafely('ready_for_pickup', $order->id);
-            });
-        }
-
         return $delivery;
-    }
-
-    private function runNotificationSafely(string $event, int $orderId): void
-    {
-        try {
-            if ($event === 'order_created') {
-                $this->internalNotifications->recordOrderCreated($orderId);
-
-                return;
-            }
-
-            $this->internalNotifications->recordReadyForPickup($orderId);
-        } catch (QueryException $exception) {
-            Log::error('Operational notification failed after the order transaction committed.', [
-                'event' => $event,
-                'order_id' => $orderId,
-                'exception' => $exception,
-            ]);
-        }
     }
 
     /**
@@ -409,29 +367,24 @@ class OrderService
             }
 
             $package = ProductPackage::findOrFail($item->package_id);
-            $mixCalc = $this->hppCalculator->calculateMixHpp($package, $composition);
+            $mixComposition = $this->mixCompositionService->validateComposition($package, $composition);
 
             $oldSummary = $item->mixItems()
                 ->get()
                 ->map(fn (OrderItemMix $m) => "{$m->quantity}x {$m->product_name_snapshot}")
                 ->implode(', ');
 
-            $newSummary = collect($mixCalc['items'])
+            $newSummary = collect($mixComposition['items'])
                 ->map(fn (array $m) => "{$m['quantity']}x {$m['product_name']}")
                 ->implode(', ');
 
-            $item->update([
-                'hpp_snapshot' => $mixCalc['hpp_total'],
-            ]);
-
             $item->mixItems()->delete();
-            foreach ($mixCalc['items'] as $mixRow) {
+            foreach ($mixComposition['items'] as $mixRow) {
                 OrderItemMix::create([
                     'order_item_id' => $item->id,
                     'product_id' => $mixRow['product_id'],
                     'product_name_snapshot' => $mixRow['product_name'],
                     'quantity' => $mixRow['quantity'],
-                    'hpp_per_unit_snapshot' => $mixRow['hpp_per_unit'],
                 ]);
             }
 
@@ -458,5 +411,23 @@ class OrderService
 
             return $item->fresh('mixItems');
         });
+    }
+
+    private function toMinorUnits(mixed $amount): int
+    {
+        $amount = trim((string) $amount);
+
+        if (! preg_match('/^\d+(?:\.\d{1,2})?$/', $amount)) {
+            throw new InvalidArgumentException('Nominal harga harus berupa angka dengan maksimal dua angka desimal.');
+        }
+
+        [$whole, $fraction] = array_pad(explode('.', $amount, 2), 2, '');
+
+        return ((int) $whole * 100) + (int) str_pad($fraction, 2, '0');
+    }
+
+    private function fromMinorUnits(int $amount): string
+    {
+        return intdiv($amount, 100).'.'.str_pad((string) ($amount % 100), 2, '0', STR_PAD_LEFT);
     }
 }

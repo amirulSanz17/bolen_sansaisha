@@ -7,7 +7,6 @@ use App\Models\Payment;
 use App\Models\Product;
 use App\Models\ProductPackage;
 use App\Models\ProductPrice;
-use App\Services\InternalNotificationService;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -16,10 +15,8 @@ use Inertia\Response;
 
 class DashboardController extends Controller
 {
-    public function index(Request $request, InternalNotificationService $notifications): Response
+    public function index(Request $request): Response
     {
-        $notifications->syncScheduledNotifications();
-
         $user = $request->user();
         $catalogSummary = null;
 
@@ -28,7 +25,7 @@ class DashboardController extends Controller
                 'activeProducts' => Product::query()->where('is_active', true)->count(),
                 'activePackages' => ProductPackage::query()
                     ->where('is_active', true)
-                    ->where('quantity', '!=', 4)
+                    ->whereIn('quantity', ProductPackage::ALLOWED_QUANTITIES)
                     ->count(),
                 'configuredPrices' => ProductPrice::query()->where('selling_price', '>', 0)->count(),
                 'totalPriceSlots' => ProductPrice::query()->count(),
@@ -104,10 +101,6 @@ class DashboardController extends Controller
                 ->whereDate('payment_date', $today->toDateString())
                 ->where('payment_type', '!=', 'refund')
                 ->sum('amount'),
-            'totalReceivable' => Order::query()
-                ->where('amount_due', '>', 0)
-                ->whereNotIn('status', ['dibatalkan'])
-                ->sum('amount_due'),
             'reminders' => $reminders,
         ];
 

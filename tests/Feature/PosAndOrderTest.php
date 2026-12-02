@@ -29,17 +29,12 @@ class PosAndOrderTest extends TestCase
         $this->owner = User::factory()->owner()->create(['is_active' => true]);
         $this->staff = User::factory()->create(['role' => 'staff', 'is_active' => true]);
 
-        // Configure HPP and prices for tests
+        // Configure catalog prices for transaction tests.
         $products = Product::orderBy('id')->get();
-        foreach ($products as $product) {
-            $product->update(['base_hpp' => 2000]);
-        }
 
         $satuan = ProductPackage::where('quantity', 1)->first();
         $pack5 = ProductPackage::where('quantity', 5)->first();
         $pack5->update([
-            'default_packaging_cost' => 1500,
-            'default_additional_cost' => 500,
             'mix_selling_price' => 25000,
         ]);
 
@@ -47,20 +42,12 @@ class PosAndOrderTest extends TestCase
             ProductPrice::where('product_id', $product->id)
                 ->where('package_id', $satuan->id)
                 ->update([
-                    'hpp_per_unit' => 2000,
-                    'hpp_total' => 2000,
-                    'recommended_price' => 3333.33,
                     'selling_price' => 4000,
                 ]);
 
             ProductPrice::where('product_id', $product->id)
                 ->where('package_id', $pack5->id)
                 ->update([
-                    'hpp_per_unit' => 2000,
-                    'packaging_cost' => 1500,
-                    'additional_cost' => 500,
-                    'hpp_total' => 12000,
-                    'recommended_price' => 20000,
                     'selling_price' => 22000,
                 ]);
         }
@@ -117,7 +104,6 @@ class PosAndOrderTest extends TestCase
         $this->assertDatabaseHas('order_items', [
             'order_id' => $order->id,
             'unit_price_snapshot' => 4000.00,
-            'hpp_snapshot' => 2000.00,
             'subtotal' => 12000.00,
         ]);
 
@@ -267,9 +253,7 @@ class PosAndOrderTest extends TestCase
         // 2 * 25000 = 50000
         $this->assertEquals(50000.00, (float) $order->total_amount);
 
-        // HPP mix = 5*2000 + 1500 + 500 = 12000
         $item = $order->items()->first();
-        $this->assertEquals(12000.00, (float) $item->hpp_snapshot);
         $this->assertCount(4, $item->mixItems);
 
         // Update status to dikonfirmasi, then edit mix composition
@@ -291,45 +275,6 @@ class PosAndOrderTest extends TestCase
             'order_id' => $order->id,
             'notes' => 'Perubahan komposisi Isi 5: [2x Bolen isi cokelat, 1x Bolen cokelat keju, 1x Bolen keju, 1x Bolen cokelat tanpa pisang] -> [3x Bolen isi cokelat, 2x Bolen cokelat keju] (Pelanggan minta tanpa keju)',
         ]);
-    }
-
-    public function test_staff_cannot_see_hpp_snapshots_on_order_show_while_owner_can(): void
-    {
-        $product = Product::first();
-        $satuan = ProductPackage::where('quantity', 1)->first();
-
-        $this->actingAs($this->staff)->post('/pos', [
-            'type' => 'pos',
-            'delivery_method' => 'pickup',
-            'items' => [
-                [
-                    'product_id' => $product->id,
-                    'package_id' => $satuan->id,
-                    'is_mix' => false,
-                    'quantity' => 1,
-                ],
-            ],
-        ]);
-
-        $order = Order::first();
-
-        $this->actingAs($this->staff)
-            ->get("/orders/{$order->id}")
-            ->assertStatus(200)
-            ->assertInertia(fn (Assert $page) => $page
-                ->component('Orders/Show')
-                ->where('canViewHpp', false)
-                ->missing('order.items.0.hpp_snapshot')
-            );
-
-        $this->actingAs($this->owner)
-            ->get("/orders/{$order->id}")
-            ->assertStatus(200)
-            ->assertInertia(fn (Assert $page) => $page
-                ->component('Orders/Show')
-                ->where('canViewHpp', true)
-                ->has('order.items.0.hpp_snapshot')
-            );
     }
 
     public function test_orders_can_be_filtered_and_cancelled_orders_cannot_be_reactivated(): void

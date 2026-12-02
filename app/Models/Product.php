@@ -13,7 +13,6 @@ class Product extends Model
     protected $fillable = [
         'name',
         'description',
-        'base_hpp',
         'is_active',
         'sort_order',
     ];
@@ -21,7 +20,6 @@ class Product extends Model
     protected function casts(): array
     {
         return [
-            'base_hpp' => 'decimal:2',
             'is_active' => 'boolean',
             'sort_order' => 'integer',
         ];

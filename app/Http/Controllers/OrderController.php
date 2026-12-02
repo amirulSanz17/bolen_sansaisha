@@ -92,7 +92,7 @@ class OrderController extends Controller
 
         $packages = ProductPackage::query()
             ->where('is_active', true)
-            ->where('quantity', '!=', 4)
+            ->whereIn('quantity', ProductPackage::ALLOWED_QUANTITIES)
             ->orderBy('sort_order')
             ->orderBy('quantity')
             ->get(['id', 'name', 'quantity', 'allow_mix', 'mix_selling_price', 'is_active', 'sort_order']);
@@ -132,7 +132,7 @@ class OrderController extends Controller
             ->with('success', "Pesanan Pre-Order {$order->order_number} berhasil dibuat.");
     }
 
-    public function show(Request $request, Order $order): Response
+    public function show(Order $order): Response
     {
         Gate::authorize('view', $order);
 
@@ -145,16 +145,6 @@ class OrderController extends Controller
             'payments.user:id,name',
         ]);
 
-        $isOwner = $request->user()?->isOwner() ?? false;
-
-        // Omit sensitive HPP snapshots for staff views on backend.
-        if (! $isOwner) {
-            $order->items->each(function (OrderItem $item): void {
-                $item->makeHidden(['hpp_snapshot']);
-                $item->mixItems->each(fn ($m) => $m->makeHidden(['hpp_per_unit_snapshot']));
-            });
-        }
-
         $products = Product::query()
             ->where('is_active', true)
             ->orderBy('sort_order')
@@ -163,7 +153,6 @@ class OrderController extends Controller
         return Inertia::render('Orders/Show', [
             'order' => $order,
             'products' => $products,
-            'canViewHpp' => $isOwner,
             'todayDate' => now()->toDateString(),
         ]);
     }

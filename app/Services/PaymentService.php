@@ -5,17 +5,12 @@ namespace App\Services;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\User;
-use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 
 class PaymentService
 {
-    public function __construct(
-        private readonly ActivityLogService $activityLog,
-        private readonly InternalNotificationService $internalNotifications
-    ) {}
+    public function __construct(private readonly ActivityLogService $activityLog) {}
 
     public function recordPayment(
         User $actor,
@@ -107,18 +102,6 @@ class PaymentService
             );
 
             return $payment->load('user:id,name');
-        });
-
-        DB::afterCommit(function () use ($payment): void {
-            try {
-                $this->internalNotifications->recordPaymentRecorded($payment->id);
-            } catch (QueryException $exception) {
-                Log::error('Payment notification failed after the payment transaction committed.', [
-                    'payment_id' => $payment->id,
-                    'order_id' => $payment->order_id,
-                    'exception' => $exception,
-                ]);
-            }
         });
 
         return $payment;

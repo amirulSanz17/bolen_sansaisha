@@ -20,7 +20,6 @@ import type { Order, OrderItem, Product, ProductPackage, Payment, PaymentMethod 
 const props = defineProps<{
     order: Order;
     products: Product[];
-    canViewHpp: boolean;
     todayDate: string;
 }>();
 
@@ -233,9 +232,6 @@ const handleMixUpdate = ({ composition, notes }: { composition: Record<number, n
                                         <div class="text-xs text-artisan-muted">
                                             {{ item.package_name_snapshot }} ({{ item.package_qty_snapshot }} pcs) &bull;
                                             Harga satuan: {{ formatRupiahExact(item.unit_price_snapshot) }}
-                                        </div>
-                                        <div v-if="canViewHpp && item.hpp_snapshot !== undefined" class="text-[11px] text-artisan-muted mt-0.5">
-                                            Snapshot HPP per paket: <strong>{{ formatRupiahExact(item.hpp_snapshot) }}</strong>
                                         </div>
                                     </div>
 

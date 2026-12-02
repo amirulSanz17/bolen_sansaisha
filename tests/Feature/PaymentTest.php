@@ -179,19 +179,9 @@ class PaymentTest extends TestCase
         $this->assertDatabaseCount('payments', 0);
     }
 
-    public function test_staff_can_open_receivables_and_print_receipt_views(): void
+    public function test_staff_can_print_a_receipt(): void
     {
         $order = Order::factory()->create(['user_id' => $this->staff->id]);
-
-        $this->actingAs($this->staff)
-            ->get(route('payments.receivables'))
-            ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page
-                ->component('Payments/Receivables')
-                ->where('orders.data.0.order_number', $order->order_number)
-                ->where('totalReceivable', 1000)
-                ->where('receivableCount', 1)
-            );
 
         $this->actingAs($this->staff)
             ->get(route('orders.receipt', $order))
@@ -202,7 +192,7 @@ class PaymentTest extends TestCase
             );
     }
 
-    public function test_fully_refunded_active_orders_remain_in_receivables_and_dashboard_totals(): void
+    public function test_refund_updates_order_balance_and_is_visible_in_dashboard_payments(): void
     {
         $order = Order::factory()->create(['user_id' => $this->staff->id]);
 
@@ -225,21 +215,11 @@ class PaymentTest extends TestCase
         $this->assertSame('1000.00', $order->fresh()->amount_due);
 
         $this->actingAs($this->staff)
-            ->get(route('payments.receivables'))
-            ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page
-                ->component('Payments/Receivables')
-                ->where('orders.data.0.id', $order->id)
-                ->where('totalReceivable', 1000)
-                ->where('receivableCount', 1)
-            );
-
-        $this->actingAs($this->staff)
             ->get(route('dashboard'))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Dashboard')
-                ->where('operationalSummary.totalReceivable', 1000)
+                ->where('operationalSummary.todayPaymentsReceived', 1000)
             );
     }
 }

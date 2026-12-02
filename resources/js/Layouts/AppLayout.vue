@@ -6,12 +6,10 @@ import {
     ShoppingBag,
     ClipboardList,
     CalendarDays,
-    Banknote,
     UserRound,
     Users,
     Package,
     Tag,
-    Receipt,
     ChartColumn,
     LogOut,
     Menu,
@@ -20,10 +18,8 @@ import {
     UserCheck,
     CheckCircle2,
     AlertCircle,
-    BellRing,
 } from 'lucide-vue-next';
 import type { PageProps } from '@/types';
-import NotificationBell from '@/Components/NotificationBell.vue';
 
 defineProps<{
     title?: string;
@@ -94,7 +90,6 @@ onUnmounted(() => {
             </div>
 
             <div class="flex items-center gap-2">
-                <NotificationBell />
                 <button
                     ref="mobileMenuButton"
                     type="button"
@@ -223,20 +218,6 @@ onUnmounted(() => {
                     </Link>
 
                     <Link
-                        href="/receivables"
-                        @click="closeMobileMenu"
-                        :class="[
-                            'min-h-11 flex items-center gap-3 px-3 py-2.5 rounded-md text-xs font-semibold transition-colors',
-                            $page.url.startsWith('/receivables')
-                                ? 'bg-artisan-primary text-white shadow-xs'
-                                : 'text-artisan-brown hover:bg-artisan-cream'
-                        ]"
-                    >
-                        <Banknote class="w-4 h-4 shrink-0" aria-hidden="true" />
-                        <span>Piutang</span>
-                    </Link>
-
-                    <Link
                         href="/customers"
                         @click="closeMobileMenu"
                         :class="[
@@ -281,21 +262,7 @@ onUnmounted(() => {
                             ]"
                         >
                             <Tag class="w-4 h-4 shrink-0" aria-hidden="true" />
-                            <span>Harga, HPP &amp; Mix</span>
-                        </Link>
-
-                        <Link
-                            href="/owner/expenses"
-                            @click="closeMobileMenu"
-                            :class="[
-                                'min-h-11 flex items-center gap-3 px-3 py-2.5 rounded-md text-xs font-semibold transition-colors',
-                                $page.url.startsWith('/owner/expenses')
-                                    ? 'bg-artisan-primary text-white shadow-xs'
-                                    : 'text-artisan-brown hover:bg-artisan-cream'
-                            ]"
-                        >
-                            <Receipt class="w-4 h-4 shrink-0" aria-hidden="true" />
-                            <span>Pengeluaran</span>
+                            <span>Harga Produk</span>
                         </Link>
 
                         <Link
@@ -310,20 +277,6 @@ onUnmounted(() => {
                         >
                             <ChartColumn class="w-4 h-4 shrink-0" aria-hidden="true" />
                             <span>Laporan</span>
-                        </Link>
-
-                        <Link
-                            href="/owner/notification-settings"
-                            @click="closeMobileMenu"
-                            :class="[
-                                'min-h-11 flex items-center gap-3 px-3 py-2.5 rounded-md text-xs font-semibold transition-colors',
-                                $page.url.startsWith('/owner/notification-settings')
-                                    ? 'bg-artisan-primary text-white shadow-xs'
-                                    : 'text-artisan-brown hover:bg-artisan-cream'
-                            ]"
-                        >
-                            <BellRing class="w-4 h-4 shrink-0" aria-hidden="true" />
-                            <span>Pengaturan Notifikasi</span>
                         </Link>
 
                         <Link
@@ -384,17 +337,13 @@ onUnmounted(() => {
                 <span>{{ $page.props.flash.error }}</span>
             </div>
 
-            <div class="hidden lg:flex justify-end px-4 sm:px-8 pt-4">
-                <NotificationBell />
-            </div>
-
             <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
                 <slot />
             </main>
 
             <!-- Operational Footer -->
             <footer class="border-t border-artisan-border bg-white px-4 sm:px-8 py-4 text-center text-xs text-artisan-muted">
-                <span>Sistem Manajemen Bolen Sansaisha &bull; Versi 1.0 (Phase 6: Dashboard &amp; Kalender)</span>
+                <span>Sistem Manajemen Bolen Sansaisha</span>
             </footer>
         </div>
     </div>

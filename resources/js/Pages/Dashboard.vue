@@ -214,19 +214,7 @@ const formatDate = (date: string | null): string => {
                                 {{ formatRupiahExact(operationalSummary.todayPaymentsReceived) }}
                             </dd>
                         </div>
-                        <div class="flex flex-wrap items-baseline justify-between gap-2">
-                            <dt class="text-sm font-medium text-artisan-brown">Piutang aktif</dt>
-                            <dd class="font-serif text-lg font-bold text-artisan-brown">
-                                {{ formatRupiahExact(operationalSummary.totalReceivable) }}
-                            </dd>
-                        </div>
                     </dl>
-                    <Link
-                        href="/receivables"
-                        class="mt-4 inline-flex min-h-11 items-center rounded-md px-3 text-sm font-semibold text-artisan-brown underline decoration-artisan-primary underline-offset-4 hover:bg-white/60 active:bg-white"
-                    >
-                        Buka daftar piutang
-                    </Link>
                 </section>
             </div>
 
@@ -309,10 +297,10 @@ const formatDate = (date: string | null): string => {
                 <div class="bg-white border border-artisan-border rounded-xl p-5 sm:p-6 shadow-sm flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between mb-3">
-                            <span class="text-xs font-bold uppercase tracking-wider text-artisan-primary-hover">HPP &amp; Margin</span>
+                            <span class="text-xs font-bold uppercase tracking-wider text-artisan-primary-hover">Harga Manual</span>
                             <Tag class="w-5 h-5 text-artisan-primary" aria-hidden="true" />
                         </div>
-                        <h2 class="font-serif text-lg font-bold text-artisan-brown mb-1">Harga Jual &amp; Paket Mix</h2>
+                        <h2 class="font-serif text-lg font-bold text-artisan-brown mb-1">Harga Produk &amp; Paket</h2>
                         <div v-if="catalogSummary" class="my-3 p-3 rounded-lg bg-artisan-cream border border-artisan-border text-xs text-artisan-brown flex justify-between">
                             <span>Harga terisi:</span>
                             <span class="font-semibold">
@@ -324,7 +312,7 @@ const formatDate = (date: string | null): string => {
                         href="/owner/pricing"
                         class="min-h-11 inline-flex items-center justify-between px-4 py-2.5 rounded-lg border border-artisan-border bg-artisan-cream hover:bg-artisan-surface-soft text-artisan-brown text-xs font-bold transition-colors"
                     >
-                        <span>Buka Matriks Harga &amp; HPP</span>
+                        <span>Atur Harga Produk</span>
                         <ArrowRight class="w-4 h-4" aria-hidden="true" />
                     </Link>
                 </div>

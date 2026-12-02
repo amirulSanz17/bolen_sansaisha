@@ -33,7 +33,7 @@ class PosController extends Controller
 
         $packages = ProductPackage::query()
             ->where('is_active', true)
-            ->where('quantity', '!=', 4)
+            ->whereIn('quantity', ProductPackage::ALLOWED_QUANTITIES)
             ->orderBy('sort_order')
             ->orderBy('quantity')
             ->get(['id', 'name', 'quantity', 'allow_mix', 'mix_selling_price', 'is_active', 'sort_order']);

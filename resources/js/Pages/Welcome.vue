@@ -8,7 +8,7 @@ import {
     ArrowRight,
     Sparkles,
     ShoppingBag,
-    Calculator,
+    Tag,
     Calendar,
     Bell
 } from 'lucide-vue-next';
@@ -43,10 +43,6 @@ defineProps<{
                 </div>
 
                 <div class="flex items-center gap-3">
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
-                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                        Phase 1 Ready
-                    </span>
                     <Link
                         href="/login"
                         class="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-artisan-accent hover:bg-artisan-accent-hover rounded-md transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-artisan-accent focus:ring-offset-2"
@@ -63,13 +59,13 @@ defineProps<{
             <div class="text-center max-w-3xl mx-auto mb-12">
                 <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-artisan-surface-soft text-artisan-brown text-xs font-bold uppercase tracking-wider mb-4">
                     <Sparkles class="w-4 h-4 text-artisan-accent" />
-                    Pondasi Arsitektur Sistem Terverifikasi
+                    Operasional Bolen Sansaisha
                 </div>
                 <h2 class="font-serif text-3xl sm:text-5xl font-bold text-artisan-brown leading-tight mb-4">
                     Sistem Manajemen Usaha Bolen Sansaisha
                 </h2>
                 <p class="text-base sm:text-lg text-artisan-muted leading-relaxed">
-                    Aplikasi operasional terpadu untuk Point of Sale (POS), Pre-Order (PO), kalkulasi HPP otomatis, paket kombinasi, pembayaran bertahap, dan kalender pesanan.
+                    Kelola penjualan langsung, pre-order, paket campuran, pembayaran, dan jadwal penyerahan dalam satu aplikasi.
                 </p>
             </div>
 
@@ -108,7 +104,7 @@ defineProps<{
                         <Server class="w-5 h-5 text-artisan-accent" />
                     </div>
                     <div class="text-lg font-bold text-artisan-brown">{{ systemStatus.dbConnection.toUpperCase() }}</div>
-                    <div class="text-xs text-artisan-muted mt-1">16 Tabel PRD Normalized Schema</div>
+                    <div class="text-xs text-artisan-muted mt-1">Data produk, pesanan, pembayaran, dan jadwal</div>
                 </div>
             </div>
 
@@ -137,11 +133,11 @@ defineProps<{
 
                     <div class="p-4 rounded-lg border border-artisan-surface-soft bg-artisan-cream/60 flex items-start gap-3">
                         <div class="p-2 rounded bg-white text-artisan-accent shadow-2xs border border-artisan-border">
-                            <Calculator class="w-5 h-5" />
+                            <Tag class="w-5 h-5" />
                         </div>
                         <div>
-                            <h4 class="font-bold text-sm text-artisan-brown">HPP & Margin Target</h4>
-                            <p class="text-xs text-artisan-muted mt-0.5">Rekomendasi harga otomatis HPP/(1 - margin) dengan manual override.</p>
+                            <h4 class="font-bold text-sm text-artisan-brown">Harga Jual Manual</h4>
+                            <p class="text-xs text-artisan-muted mt-0.5">Atur harga setiap varian dan ukuran paket secara langsung.</p>
                         </div>
                     </div>
 
@@ -175,15 +171,6 @@ defineProps<{
                         </div>
                     </div>
 
-                    <div class="p-4 rounded-lg border border-artisan-surface-soft bg-artisan-cream/60 flex items-start gap-3">
-                        <div class="p-2 rounded bg-white text-artisan-accent shadow-2xs border border-artisan-border">
-                            <Bell class="w-5 h-5" />
-                        </div>
-                        <div>
-                            <h4 class="font-bold text-sm text-artisan-brown">Notifikasi Internal</h4>
-                            <p class="text-xs text-artisan-muted mt-0.5">Notifikasi H-1, deadline, dan pembayaran saat aplikasi dibuka.</p>
-                        </div>
-                    </div>
                 </div>
             </div>
         </main>
@@ -192,7 +179,7 @@ defineProps<{
         <footer class="border-t border-artisan-border bg-white py-6">
             <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-artisan-muted">
                 <p>&copy; 2026 Bolen Sansaisha. Sistem Informasi Manajemen Usaha UMKM.</p>
-                <p class="font-medium text-artisan-brown">Tahap Pengembangan: Phase 1 Selesai</p>
+                <p class="font-medium text-artisan-brown">POS · Pre-order · Kalender · Laporan</p>
             </div>
         </footer>
     </div>

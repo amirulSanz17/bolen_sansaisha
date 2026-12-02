@@ -5,7 +5,6 @@ namespace App\Models;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -65,15 +64,5 @@ class User extends Authenticatable
     public function isStaff(): bool
     {
         return $this->role === 'staff';
-    }
-
-    public function internalNotifications(): HasMany
-    {
-        return $this->hasMany(InternalNotification::class);
-    }
-
-    public function unreadInternalNotifications(): HasMany
-    {
-        return $this->internalNotifications()->whereNull('read_at');
     }
 }

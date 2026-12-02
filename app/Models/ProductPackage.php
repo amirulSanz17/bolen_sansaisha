@@ -11,15 +11,13 @@ class ProductPackage extends Model
 {
     use HasFactory;
 
+    public const ALLOWED_QUANTITIES = [1, 5, 6, 8, 10];
+
     protected $fillable = [
         'name',
         'quantity',
         'allow_mix',
-        'default_packaging_cost',
-        'default_additional_cost',
-        'mix_target_margin',
         'mix_selling_price',
-        'is_mix_manual_price',
         'is_active',
         'sort_order',
     ];
@@ -29,11 +27,7 @@ class ProductPackage extends Model
         return [
             'quantity' => 'integer',
             'allow_mix' => 'boolean',
-            'default_packaging_cost' => 'decimal:2',
-            'default_additional_cost' => 'decimal:2',
-            'mix_target_margin' => 'decimal:4',
             'mix_selling_price' => 'decimal:2',
-            'is_mix_manual_price' => 'boolean',
             'is_active' => 'boolean',
             'sort_order' => 'integer',
         ];
@@ -41,13 +35,9 @@ class ProductPackage extends Model
 
     protected static function booted(): void
     {
-        // Business rule: pack of 4 is strictly prohibited across configuration and UI.
         static::saving(function (ProductPackage $package): void {
-            if ((int) $package->quantity === 4) {
-                throw new InvalidArgumentException('Paket isi 4 tidak diperbolehkan sesuai aturan bisnis.');
-            }
-            if ((int) $package->quantity < 1) {
-                throw new InvalidArgumentException('Jumlah isi paket minimal 1.');
+            if (! in_array((int) $package->quantity, self::ALLOWED_QUANTITIES, true)) {
+                throw new InvalidArgumentException('Ukuran paket harus satuan, isi 5, isi 6, isi 8, atau isi 10.');
             }
         });
     }

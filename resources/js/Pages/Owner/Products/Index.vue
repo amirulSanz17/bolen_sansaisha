@@ -2,7 +2,7 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
-import { formatRupiahExact, formatMarginPercent } from '@/utils/currency';
+import { formatRupiahExact } from '@/utils/currency';
 import {
     Plus,
     Edit3,
@@ -12,7 +12,6 @@ import {
     Save,
     Tag,
     Info,
-    AlertCircle,
 } from 'lucide-vue-next';
 import type { Product, ProductPackage } from '@/types';
 
@@ -30,10 +29,8 @@ const editingProduct = ref<Product | null>(null);
 const productForm = useForm({
     name: '',
     description: '',
-    base_hpp: 0,
     is_active: true,
     sort_order: 0,
-    sync_prices: true,
 });
 
 const openCreateProduct = () => {
@@ -42,10 +39,8 @@ const openCreateProduct = () => {
     productForm.clearErrors();
     productForm.name = '';
     productForm.description = '';
-    productForm.base_hpp = 0;
     productForm.is_active = true;
     productForm.sort_order = props.products.length + 1;
-    productForm.sync_prices = false;
     productModalOpen.value = true;
 };
 
@@ -54,10 +49,8 @@ const openEditProduct = (product: Product) => {
     productForm.clearErrors();
     productForm.name = product.name;
     productForm.description = product.description ?? '';
-    productForm.base_hpp = Number(product.base_hpp);
     productForm.is_active = product.is_active;
     productForm.sort_order = product.sort_order;
-    productForm.sync_prices = true;
     productModalOpen.value = true;
 };
 
@@ -86,30 +79,23 @@ const editingPackage = ref<ProductPackage | null>(null);
 
 const packageForm = useForm({
     name: '',
-    quantity: 1,
+    quantity: 5,
     allow_mix: true,
-    default_packaging_cost: 0,
-    default_additional_cost: 0,
-    mix_target_margin_percent: 30,
-    is_mix_manual_price: false,
     mix_selling_price: null as number | null,
     is_active: true,
     sort_order: 0,
 });
 
-const isPackOfFour = computed(() => Number(packageForm.quantity) === 4);
+const allowedPackageSizes = [1, 5, 6, 8, 10];
+const isUnsupportedPackageSize = computed(() => !allowedPackageSizes.includes(Number(packageForm.quantity)));
 
 const openCreatePackage = () => {
     editingPackage.value = null;
     packageForm.reset();
     packageForm.clearErrors();
     packageForm.name = '';
-    packageForm.quantity = 12;
+    packageForm.quantity = 5;
     packageForm.allow_mix = true;
-    packageForm.default_packaging_cost = 0;
-    packageForm.default_additional_cost = 0;
-    packageForm.mix_target_margin_percent = 30;
-    packageForm.is_mix_manual_price = true;
     packageForm.mix_selling_price = null;
     packageForm.is_active = true;
     packageForm.sort_order = props.packages.length + 1;
@@ -122,10 +108,6 @@ const openEditPackage = (pkg: ProductPackage) => {
     packageForm.name = pkg.name;
     packageForm.quantity = pkg.quantity;
     packageForm.allow_mix = pkg.allow_mix;
-    packageForm.default_packaging_cost = Number(pkg.default_packaging_cost);
-    packageForm.default_additional_cost = Number(pkg.default_additional_cost);
-    packageForm.mix_target_margin_percent = Math.round(Number(pkg.mix_target_margin) * 10000) / 100;
-    packageForm.is_mix_manual_price = pkg.is_mix_manual_price ?? false;
     packageForm.mix_selling_price = pkg.mix_selling_price !== null ? Number(pkg.mix_selling_price) : null;
     packageForm.is_active = pkg.is_active;
     packageForm.sort_order = pkg.sort_order;
@@ -138,7 +120,7 @@ const closePackageModal = () => {
 };
 
 const submitPackage = () => {
-    if (isPackOfFour.value) {
+    if (isUnsupportedPackageSize.value) {
         return;
     }
 
@@ -176,7 +158,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
                 <div>
                     <h1 class="font-serif text-2xl font-bold text-artisan-brown">Varian Bolen &amp; Ukuran Paket</h1>
                     <p class="text-xs sm:text-sm text-artisan-muted mt-0.5">
-                        Kelola varian rasa, HPP dasar per pcs, ukuran kemasan, dan harga paket campuran.
+                        Kelola varian, ukuran paket, dan harga jual yang ditetapkan secara manual.
                     </p>
                 </div>
 
@@ -252,7 +234,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
                 <div v-if="products.length === 0" class="bg-white border border-artisan-border rounded-xl p-8 text-center">
                     <Package class="w-10 h-10 mx-auto text-artisan-muted mb-3" aria-hidden="true" />
                     <h2 class="font-serif text-base font-bold text-artisan-brown">Belum ada varian produk</h2>
-                    <p class="text-xs text-artisan-muted mt-1 mb-4">Tambahkan varian bolen pertama untuk mulai mengatur harga dan HPP.</p>
+                    <p class="text-xs text-artisan-muted mt-1 mb-4">Tambahkan varian bolen untuk mulai mengatur harga jual.</p>
                     <button
                         type="button"
                         @click="openCreateProduct"
@@ -289,15 +271,9 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
 
                         <div class="grid grid-cols-2 gap-2 pt-2 border-t border-artisan-surface-soft text-xs">
                             <div>
-                                <span class="text-artisan-muted block text-[11px]">HPP Dasar / pcs</span>
-                                <span class="font-bold text-artisan-brown">
-                                    {{ Number(item.base_hpp) > 0 ? formatRupiahExact(item.base_hpp) : 'Belum diisi' }}
-                                </span>
-                            </div>
-                            <div>
-                                <span class="text-artisan-muted block text-[11px]">Harga Paket Terisi</span>
+                                <span class="text-artisan-muted block text-[11px]">Kombinasi harga terisi</span>
                                 <span class="font-semibold text-artisan-brown">
-                                    {{ item.configured_prices_count ?? 0 }} / {{ packages.length }} paket
+                                    {{ item.configured_prices_count ?? 0 }} / {{ packages.length }} ukuran
                                 </span>
                             </div>
                         </div>
@@ -308,7 +284,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
                             class="min-h-11 w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-artisan-border bg-artisan-cream hover:bg-artisan-surface-soft text-artisan-brown text-xs font-bold"
                         >
                             <Edit3 class="w-4 h-4" aria-hidden="true" />
-                            <span>Ubah Varian &amp; HPP Dasar</span>
+                            <span>Ubah Varian</span>
                         </button>
                     </div>
                 </div>
@@ -321,8 +297,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
                                 <tr>
                                     <th class="px-5 py-3.5">Urutan</th>
                                     <th class="px-5 py-3.5">Nama Varian</th>
-                                    <th class="px-5 py-3.5">HPP Dasar / pcs</th>
-                                    <th class="px-5 py-3.5">Kelengkapan Harga</th>
+                                    <th class="px-5 py-3.5">Harga Terisi</th>
                                     <th class="px-5 py-3.5">Status</th>
                                     <th class="px-5 py-3.5 text-right">Aksi</th>
                                 </tr>
@@ -334,10 +309,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
                                         <div class="font-bold text-artisan-brown text-sm">{{ item.name }}</div>
                                         <div v-if="item.description" class="text-artisan-muted mt-0.5">{{ item.description }}</div>
                                     </td>
-                                    <td class="px-5 py-4 font-bold text-artisan-brown">
-                                        <span v-if="Number(item.base_hpp) > 0">{{ formatRupiahExact(item.base_hpp) }}</span>
-                                        <span v-else class="text-artisan-muted font-medium">Belum diisi (Rp0)</span>
-                                    </td>
+
                                     <td class="px-5 py-4 text-artisan-brown">
                                         {{ item.configured_prices_count ?? 0 }} / {{ packages.length }} paket terisi
                                     </td>
@@ -378,7 +350,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
                         <span class="font-bold">Aturan Paket Bolen Sansaisha:</span>
                         Paket yang tersedia meliputi Satuan, Isi 5, Isi 6, Isi 8, dan Isi 10.
                         <span class="font-semibold">Paket isi 4 tidak diperbolehkan</span> pada sistem maupun antarmuka.
-                        Untuk paket campuran (mix), harga jual mengikuti harga paket mix di bawah ini dan HPP dihitung dari komposisi rasa yang dipilih.
+                        Paket campuran menggunakan harga manual yang sama untuk seluruh komposisi pada ukuran tersebut.
                     </div>
                 </div>
 
@@ -410,12 +382,6 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
 
                         <div class="grid grid-cols-2 gap-2 pt-2 border-t border-artisan-surface-soft text-xs">
                             <div>
-                                <span class="text-artisan-muted block text-[11px]">Kemasan / Tambahan</span>
-                                <span class="font-semibold text-artisan-brown">
-                                    {{ formatRupiahExact(pkg.default_packaging_cost) }} / {{ formatRupiahExact(pkg.default_additional_cost) }}
-                                </span>
-                            </div>
-                            <div>
                                 <span class="text-artisan-muted block text-[11px]">Harga Paket Mix</span>
                                 <span class="font-bold text-artisan-brown">
                                     {{ pkg.allow_mix ? (pkg.mix_selling_price !== null ? formatRupiahExact(pkg.mix_selling_price) : 'Belum diatur') : '-' }}
@@ -429,7 +395,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
                             class="min-h-11 w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-artisan-border bg-artisan-cream hover:bg-artisan-surface-soft text-artisan-brown text-xs font-bold"
                         >
                             <Edit3 class="w-4 h-4" aria-hidden="true" />
-                            <span>Atur Kemasan &amp; Harga Mix</span>
+                            <span>Atur Paket &amp; Harga Mix</span>
                         </button>
                     </div>
                 </div>
@@ -442,8 +408,6 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
                                 <tr>
                                     <th class="px-5 py-3.5">Nama Paket</th>
                                     <th class="px-5 py-3.5">Isi</th>
-                                    <th class="px-5 py-3.5">Kemasan Default</th>
-                                    <th class="px-5 py-3.5">Biaya Tambahan</th>
                                     <th class="px-5 py-3.5">Paket Campuran (Mix)</th>
                                     <th class="px-5 py-3.5">Status</th>
                                     <th class="px-5 py-3.5 text-right">Aksi</th>
@@ -453,15 +417,10 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
                                 <tr v-for="pkg in packages" :key="pkg.id" class="hover:bg-artisan-cream/60 transition-colors">
                                     <td class="px-5 py-4 font-bold text-artisan-brown text-sm">{{ pkg.name }}</td>
                                     <td class="px-5 py-4 font-semibold text-artisan-brown">{{ pkg.quantity }} pcs</td>
-                                    <td class="px-5 py-4 text-artisan-brown">{{ formatRupiahExact(pkg.default_packaging_cost) }}</td>
-                                    <td class="px-5 py-4 text-artisan-brown">{{ formatRupiahExact(pkg.default_additional_cost) }}</td>
                                     <td class="px-5 py-4">
                                         <template v-if="pkg.allow_mix">
                                             <div class="font-bold text-artisan-brown">
                                                 {{ pkg.mix_selling_price !== null ? formatRupiahExact(pkg.mix_selling_price) : 'Harga belum diisi' }}
-                                            </div>
-                                            <div class="text-[11px] text-artisan-muted">
-                                                Target margin mix: {{ formatMarginPercent(pkg.mix_target_margin) }}
                                             </div>
                                         </template>
                                         <span v-else class="text-artisan-muted">Tidak berlaku (satuan)</span>
@@ -550,36 +509,17 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
                         <p v-if="productForm.errors.description" class="text-rose-700 text-xs mt-1">{{ productForm.errors.description }}</p>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label for="prod-hpp" class="block text-xs font-semibold text-artisan-brown mb-1.5">
-                                HPP Dasar per pcs (Rp)
-                            </label>
-                            <input
-                                id="prod-hpp"
-                                v-model.number="productForm.base_hpp"
-                                type="number"
-                                min="0"
-                                step="50"
-                                required
-                                class="w-full px-3.5 py-2.5 text-xs bg-artisan-cream/50 border border-artisan-border rounded-lg focus:bg-white"
-                            />
-                            <p class="text-[11px] text-artisan-muted mt-1">Dipakai untuk menghitung HPP paket campuran (mix).</p>
-                            <p v-if="productForm.errors.base_hpp" class="text-rose-700 text-xs mt-1">{{ productForm.errors.base_hpp }}</p>
-                        </div>
-
-                        <div>
-                            <label for="prod-sort" class="block text-xs font-semibold text-artisan-brown mb-1.5">
-                                Urutan Tampil
-                            </label>
-                            <input
-                                id="prod-sort"
-                                v-model.number="productForm.sort_order"
-                                type="number"
-                                min="0"
-                                class="w-full px-3.5 py-2.5 text-xs bg-artisan-cream/50 border border-artisan-border rounded-lg focus:bg-white"
-                            />
-                        </div>
+                    <div>
+                        <label for="prod-sort" class="block text-xs font-semibold text-artisan-brown mb-1.5">
+                            Urutan Tampil
+                        </label>
+                        <input
+                            id="prod-sort"
+                            v-model.number="productForm.sort_order"
+                            type="number"
+                            min="0"
+                            class="w-full px-3.5 py-2.5 text-xs bg-artisan-cream/50 border border-artisan-border rounded-lg focus:bg-white"
+                        />
                     </div>
 
                     <div class="space-y-2.5 pt-1">
@@ -593,18 +533,6 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
                             <span>Varian aktif (dapat dipilih di POS dan Pre-Order)</span>
                         </label>
 
-                        <label v-if="editingProduct" for="prod-sync" class="flex items-start gap-2.5 text-xs text-artisan-brown">
-                            <input
-                                id="prod-sync"
-                                v-model="productForm.sync_prices"
-                                type="checkbox"
-                                class="w-4 h-4 mt-0.5 rounded text-artisan-primary border-artisan-border"
-                            />
-                            <span>
-                                <strong class="block">Sinkronkan ke semua harga paket varian ini</strong>
-                                <span class="text-[11px] text-artisan-muted">Hitung ulang HPP &amp; harga rekomendasi otomatis (harga manual tidak tertimpa).</span>
-                            </span>
-                        </label>
                     </div>
 
                     <div class="pt-4 border-t border-artisan-border flex justify-end gap-3">
@@ -663,7 +591,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
                                 v-model="packageForm.name"
                                 type="text"
                                 required
-                                placeholder="Contoh: Isi 12"
+                                placeholder="Contoh: Isi 5"
                                 class="w-full px-3.5 py-2.5 text-xs bg-artisan-cream/50 border border-artisan-border rounded-lg focus:bg-white"
                             />
                             <p v-if="packageForm.errors.name" class="text-rose-700 text-xs mt-1">{{ packageForm.errors.name }}</p>
@@ -673,53 +601,18 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
                             <label for="pkg-qty" class="block text-xs font-semibold text-artisan-brown mb-1.5">
                                 Jumlah Isi (pcs)
                             </label>
-                            <input
+                            <select
                                 id="pkg-qty"
                                 v-model.number="packageForm.quantity"
-                                type="number"
-                                min="1"
-                                max="100"
                                 required
                                 :disabled="Boolean(editingPackage)"
                                 class="w-full px-3.5 py-2.5 text-xs bg-artisan-cream/50 border border-artisan-border rounded-lg focus:bg-white disabled:opacity-60"
-                            />
-                            <p v-if="isPackOfFour" class="text-rose-700 text-xs mt-1 flex items-center gap-1 font-semibold">
-                                <AlertCircle class="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                                <span>Paket isi 4 tidak diperbolehkan.</span>
-                            </p>
+                            >
+                                <option v-for="size in allowedPackageSizes" :key="size" :value="size">
+                                    {{ size === 1 ? 'Satuan' : `Isi ${size}` }}
+                                </option>
+                            </select>
                             <p v-if="packageForm.errors.quantity" class="text-rose-700 text-xs mt-1">{{ packageForm.errors.quantity }}</p>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label for="pkg-pack-cost" class="block text-xs font-semibold text-artisan-brown mb-1.5">
-                                Biaya Kemasan Default (Rp)
-                            </label>
-                            <input
-                                id="pkg-pack-cost"
-                                v-model.number="packageForm.default_packaging_cost"
-                                type="number"
-                                min="0"
-                                step="50"
-                                required
-                                class="w-full px-3.5 py-2.5 text-xs bg-artisan-cream/50 border border-artisan-border rounded-lg focus:bg-white"
-                            />
-                        </div>
-
-                        <div>
-                            <label for="pkg-add-cost" class="block text-xs font-semibold text-artisan-brown mb-1.5">
-                                Biaya Tambahan Default (Rp)
-                            </label>
-                            <input
-                                id="pkg-add-cost"
-                                v-model.number="packageForm.default_additional_cost"
-                                type="number"
-                                min="0"
-                                step="50"
-                                required
-                                class="w-full px-3.5 py-2.5 text-xs bg-artisan-cream/50 border border-artisan-border rounded-lg focus:bg-white"
-                            />
                         </div>
                     </div>
 
@@ -734,21 +627,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
                             <span>Izinkan Paket Campuran Rasa (Mix)</span>
                         </label>
 
-                        <div v-if="packageForm.allow_mix" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-artisan-border">
-                            <div>
-                                <label for="pkg-mix-margin" class="block text-xs font-semibold text-artisan-brown mb-1">
-                                    Target Margin Mix (%)
-                                </label>
-                                <input
-                                    id="pkg-mix-margin"
-                                    v-model.number="packageForm.mix_target_margin_percent"
-                                    type="number"
-                                    min="0"
-                                    max="95"
-                                    step="0.5"
-                                    class="w-full px-3 py-2 text-xs bg-white border border-artisan-border rounded-lg"
-                                />
-                            </div>
+                        <div v-if="packageForm.allow_mix" class="pt-2 border-t border-artisan-border">
                             <div>
                                 <label for="pkg-mix-price" class="block text-xs font-semibold text-artisan-brown mb-1">
                                     Harga Jual Paket Mix (Rp)
@@ -762,6 +641,9 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
                                     placeholder="Kosongkan jika belum ada"
                                     class="w-full px-3 py-2 text-xs bg-white border border-artisan-border rounded-lg"
                                 />
+                                <p v-if="packageForm.errors.mix_selling_price" class="text-rose-700 text-xs mt-1">
+                                    {{ packageForm.errors.mix_selling_price }}
+                                </p>
                             </div>
                         </div>
                     </div>
@@ -786,7 +668,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
                         </button>
                         <button
                             type="submit"
-                            :disabled="packageForm.processing || isPackOfFour"
+                            :disabled="packageForm.processing || isUnsupportedPackageSize"
                             class="min-h-11 px-5 py-2.5 rounded-lg bg-artisan-primary hover:bg-artisan-primary-hover text-white text-xs font-bold inline-flex items-center gap-2 disabled:opacity-60"
                         >
                             <Save class="w-4 h-4" aria-hidden="true" />
