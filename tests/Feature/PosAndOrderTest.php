@@ -18,6 +18,7 @@ class PosAndOrderTest extends TestCase
     use RefreshDatabase;
 
     private User $owner;
+
     private User $staff;
 
     protected function setUp(): void
@@ -129,6 +130,62 @@ class PosAndOrderTest extends TestCase
             'order_id' => $order->id,
             'new_status' => 'selesai',
         ]);
+    }
+
+    public function test_pos_can_record_a_partial_payment_atomically_with_the_order(): void
+    {
+        $product = Product::first();
+        $satuan = ProductPackage::where('quantity', 1)->first();
+
+        $this->actingAs($this->staff)->post('/pos', [
+            'type' => 'pos',
+            'delivery_method' => 'pickup',
+            'initial_payment_amount' => '1500.00',
+            'initial_payment_method' => 'qris',
+            'items' => [
+                [
+                    'product_id' => $product->id,
+                    'package_id' => $satuan->id,
+                    'is_mix' => false,
+                    'quantity' => 1,
+                ],
+            ],
+        ])->assertRedirect();
+
+        $order = Order::firstOrFail();
+        $this->assertSame('1500.00', $order->amount_paid);
+        $this->assertSame('2500.00', $order->amount_due);
+        $this->assertSame('dp_sebagian', $order->payment_status);
+        $this->assertDatabaseHas('payments', [
+            'order_id' => $order->id,
+            'payment_type' => 'dp',
+            'payment_method' => 'qris',
+            'amount' => '1500.00',
+        ]);
+    }
+
+    public function test_pos_rejects_an_initial_payment_above_the_order_total_without_saving_partial_data(): void
+    {
+        $product = Product::first();
+        $satuan = ProductPackage::where('quantity', 1)->first();
+
+        $this->actingAs($this->staff)->post('/pos', [
+            'type' => 'pos',
+            'delivery_method' => 'pickup',
+            'initial_payment_amount' => '4000.01',
+            'initial_payment_method' => 'tunai',
+            'items' => [
+                [
+                    'product_id' => $product->id,
+                    'package_id' => $satuan->id,
+                    'is_mix' => false,
+                    'quantity' => 1,
+                ],
+            ],
+        ])->assertSessionHasErrors('initial_payment_amount');
+
+        $this->assertDatabaseCount('orders', 0);
+        $this->assertDatabaseCount('payments', 0);
     }
 
     public function test_po_requires_customer_and_delivery_date(): void

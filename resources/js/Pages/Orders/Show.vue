@@ -13,13 +13,15 @@ import {
     History,
     Edit3,
     Save,
+    Printer,
 } from 'lucide-vue-next';
-import type { Order, OrderItem, Product, ProductPackage } from '@/types';
+import type { Order, OrderItem, Product, ProductPackage, Payment, PaymentMethod } from '@/types';
 
 const props = defineProps<{
     order: Order;
     products: Product[];
     canViewHpp: boolean;
+    todayDate: string;
 }>();
 
 const statusForm = useForm({
@@ -47,6 +49,49 @@ const submitDelivery = () => {
     deliveryForm.patch(`/orders/${props.order.id}/delivery`, {
         preserveScroll: true,
     });
+};
+
+const paymentMethods: Array<{ value: PaymentMethod; label: string }> = [
+    { value: 'tunai', label: 'Tunai' },
+    { value: 'transfer', label: 'Transfer bank' },
+    { value: 'qris', label: 'QRIS' },
+    { value: 'lainnya', label: 'Lainnya' },
+];
+
+const paymentForm = useForm({
+    transaction_type: 'payment' as 'payment' | 'refund',
+    amount: Number(props.order.amount_due),
+    payment_method: 'tunai' as PaymentMethod,
+    payment_date: props.todayDate,
+    notes: '',
+});
+
+const updatePaymentType = () => {
+    paymentForm.amount = paymentForm.transaction_type === 'refund'
+        ? Number(props.order.amount_paid)
+        : Number(props.order.amount_due);
+    paymentForm.clearErrors();
+};
+
+const submitPayment = () => {
+    paymentForm.post(`/orders/${props.order.id}/payments`, {
+        preserveScroll: true,
+        onSuccess: () => {
+            paymentForm.amount = Number(props.order.amount_due);
+            paymentForm.notes = '';
+        },
+    });
+};
+
+const paymentTypeLabel = (payment: Payment): string => {
+    if (payment.payment_type === 'refund') return 'Refund';
+    if (payment.payment_type === 'dp') return 'DP';
+    if (payment.payment_type === 'pelunasan') return 'Pelunasan';
+    return 'Lunas';
+};
+
+const paymentMethodLabel = (method: PaymentMethod): string => {
+    return paymentMethods.find((item) => item.value === method)?.label ?? method;
 };
 
 // Edit Mix Composition Modal
@@ -127,6 +172,13 @@ const handleMixUpdate = ({ composition, notes }: { composition: Record<number, n
                     <StatusBadge kind="order" :value="order.status" />
                     <StatusBadge kind="payment" :value="order.payment_status" />
                     <StatusBadge v-if="order.delivery" kind="delivery" :value="order.delivery.delivery_status" />
+                    <Link
+                        :href="`/orders/${order.id}/receipt`"
+                        class="min-h-[44px] inline-flex items-center gap-2 rounded-lg border border-[#EADBCE] bg-white px-3 text-xs font-bold text-[#5C3317] hover:bg-[#FDF8F3]"
+                    >
+                        <Printer class="w-4 h-4" aria-hidden="true" />
+                        <span>Cetak Struk</span>
+                    </Link>
                 </div>
             </div>
 
@@ -239,6 +291,31 @@ const handleMixUpdate = ({ composition, notes }: { composition: Record<number, n
                         </div>
                     </div>
 
+                    <section class="bg-white border border-[#EADBCE] rounded-xl shadow-xs overflow-hidden" aria-labelledby="payments-heading">
+                        <div class="px-5 py-3.5 border-b border-[#EADBCE] bg-[#FDF8F3]">
+                            <h2 id="payments-heading" class="font-serif text-base font-bold text-[#5C3317]">Riwayat Pembayaran</h2>
+                        </div>
+                        <div v-if="!order.payments?.length" class="p-4 text-xs text-[#5C3317]">
+                            Belum ada pembayaran atau refund yang dicatat.
+                        </div>
+                        <ul v-else class="divide-y divide-[#EADBCE]">
+                            <li v-for="payment in order.payments" :key="payment.id" class="flex flex-wrap items-start justify-between gap-2 p-4 text-xs">
+                                <div class="min-w-0">
+                                    <p class="font-bold text-[#5C3317]">
+                                        {{ paymentTypeLabel(payment) }} · {{ paymentMethodLabel(payment.payment_method) }}
+                                    </p>
+                                    <p class="mt-1 text-[#5C3317]">
+                                        {{ payment.payment_date }} · Dicatat {{ payment.user?.name ?? 'Sistem' }}
+                                    </p>
+                                    <p v-if="payment.notes" class="mt-1 break-words text-[#5C3317]">{{ payment.notes }}</p>
+                                </div>
+                                <strong :class="payment.payment_type === 'refund' ? 'text-rose-800' : 'text-[#5C3317]'">
+                                    {{ payment.payment_type === 'refund' ? '-' : '' }}{{ formatRupiahExact(payment.amount) }}
+                                </strong>
+                            </li>
+                        </ul>
+                    </section>
+
                     <!-- Status & Change History -->
                     <div class="bg-white border border-[#EADBCE] rounded-xl p-5 shadow-xs space-y-4">
                         <h2 class="font-serif text-base font-bold text-[#5C3317] flex items-center gap-2">
@@ -268,6 +345,113 @@ const handleMixUpdate = ({ composition, notes }: { composition: Record<number, n
 
                 <!-- Right Column: Process Status & Delivery Management -->
                 <div class="lg:col-span-5 space-y-5">
+                    <section
+                        v-if="order.status !== 'dibatalkan' || Number(order.amount_paid) > 0"
+                        class="bg-white border border-[#EADBCE] rounded-xl p-5 shadow-xs space-y-4"
+                        aria-labelledby="payment-form-heading"
+                    >
+                        <div>
+                            <h2 id="payment-form-heading" class="font-serif text-base font-bold text-[#5C3317]">
+                                Pembayaran &amp; Refund
+                            </h2>
+                            <p class="mt-1 text-xs text-[#5C3317]">
+                                Sisa tagihan: <strong>{{ formatRupiahExact(order.amount_due) }}</strong>
+                            </p>
+                        </div>
+
+                        <form @submit.prevent="submitPayment" class="space-y-3">
+                            <div>
+                                <label for="payment-transaction-type" class="block text-xs font-semibold text-[#5C3317] mb-1">Jenis transaksi</label>
+                                <select
+                                    id="payment-transaction-type"
+                                    v-model="paymentForm.transaction_type"
+                                    @change="updatePaymentType"
+                                    class="w-full px-3 py-2.5 text-xs bg-[#FDF8F3]/50 border border-[#EADBCE] rounded-lg"
+                                >
+                                    <option value="payment" :disabled="order.status === 'dibatalkan' || Number(order.amount_due) <= 0">
+                                        Catat pembayaran
+                                    </option>
+                                    <option v-if="Number(order.amount_paid) > 0" value="refund">Catat refund</option>
+                                </select>
+                                <p v-if="paymentForm.errors.transaction_type" role="alert" class="mt-1 text-xs text-rose-800">
+                                    {{ paymentForm.errors.transaction_type }}
+                                </p>
+                            </div>
+
+                            <div>
+                                <label for="payment-amount" class="block text-xs font-semibold text-[#5C3317] mb-1">Jumlah (Rp)</label>
+                                <input
+                                    id="payment-amount"
+                                    v-model.number="paymentForm.amount"
+                                    type="number"
+                                    min="0.01"
+                                    :max="paymentForm.transaction_type === 'refund' ? Number(order.amount_paid) : Number(order.amount_due)"
+                                    step="0.01"
+                                    required
+                                    class="w-full px-3 py-2.5 text-xs bg-[#FDF8F3]/50 border border-[#EADBCE] rounded-lg"
+                                    aria-describedby="payment-amount-error"
+                                />
+                                <p v-if="paymentForm.errors.amount" id="payment-amount-error" role="alert" class="mt-1 text-xs text-rose-800">
+                                    {{ paymentForm.errors.amount }}
+                                </p>
+                            </div>
+
+                            <div>
+                                <label for="payment-method" class="block text-xs font-semibold text-[#5C3317] mb-1">Metode pembayaran</label>
+                                <select
+                                    id="payment-method"
+                                    v-model="paymentForm.payment_method"
+                                    class="w-full px-3 py-2.5 text-xs bg-[#FDF8F3]/50 border border-[#EADBCE] rounded-lg"
+                                >
+                                    <option v-for="method in paymentMethods" :key="method.value" :value="method.value">
+                                        {{ method.label }}
+                                    </option>
+                                </select>
+                                <p v-if="paymentForm.errors.payment_method" role="alert" class="mt-1 text-xs text-rose-800">
+                                    {{ paymentForm.errors.payment_method }}
+                                </p>
+                            </div>
+
+                            <div>
+                                <label for="payment-date" class="block text-xs font-semibold text-[#5C3317] mb-1">Tanggal transaksi</label>
+                                <input
+                                    id="payment-date"
+                                    v-model="paymentForm.payment_date"
+                                    type="date"
+                                    required
+                                    class="w-full px-3 py-2.5 text-xs bg-[#FDF8F3]/50 border border-[#EADBCE] rounded-lg"
+                                />
+                                <p v-if="paymentForm.errors.payment_date" role="alert" class="mt-1 text-xs text-rose-800">
+                                    {{ paymentForm.errors.payment_date }}
+                                </p>
+                            </div>
+
+                            <div>
+                                <label for="payment-notes" class="block text-xs font-semibold text-[#5C3317] mb-1">
+                                    Catatan{{ paymentForm.transaction_type === 'refund' ? ' / alasan refund (wajib)' : ' (opsional)' }}
+                                </label>
+                                <textarea
+                                    id="payment-notes"
+                                    v-model="paymentForm.notes"
+                                    rows="2"
+                                    maxlength="1000"
+                                    class="w-full px-3 py-2 text-xs bg-[#FDF8F3]/50 border border-[#EADBCE] rounded-lg"
+                                ></textarea>
+                                <p v-if="paymentForm.errors.notes" role="alert" class="mt-1 text-xs text-rose-800">
+                                    {{ paymentForm.errors.notes }}
+                                </p>
+                            </div>
+
+                            <button
+                                type="submit"
+                                :disabled="paymentForm.processing || (paymentForm.transaction_type === 'payment' && Number(order.amount_due) <= 0)"
+                                class="min-h-[44px] w-full rounded-lg bg-[#B35425] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#99431A] disabled:opacity-50"
+                            >
+                                {{ paymentForm.processing ? 'Menyimpan transaksi...' : paymentForm.transaction_type === 'refund' ? 'Simpan Refund' : 'Simpan Pembayaran' }}
+                            </button>
+                        </form>
+                    </section>
+
                     <!-- Process Status Updater -->
                     <div class="bg-white border border-[#EADBCE] rounded-xl p-5 shadow-xs space-y-4">
                         <h2 class="font-serif text-base font-bold text-[#5C3317]">Perbarui Status Proses</h2>

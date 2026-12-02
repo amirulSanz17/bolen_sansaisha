@@ -187,12 +187,83 @@ export interface CatalogSummary {
 
 export interface OperationalSummary {
     todayOrders: number;
+    tomorrowOrders: number;
+    nextSevenDaysOrders: number;
+    overdueOrders: number;
+    readyOrders: number;
+    todayRevenue: string | number;
+    todayPaymentsReceived: string | number;
     activePreOrders: number;
+    totalReceivable: string | number;
+    reminders: DashboardReminder[];
+}
+
+export interface DashboardReminder {
+    id: number;
+    order_number: string;
+    customer_name: string;
+    delivery_date: string | null;
+    delivery_time: string | null;
+    kind: 'overdue' | 'ready' | 'tomorrow';
+}
+
+export interface CalendarOrder {
+    id: number;
+    order_number: string;
+    type: 'pos' | 'po';
+    customer_name: string;
+    delivery_time: string | null;
+    status: OrderStatus;
+    payment_status: PaymentStatus;
+    delivery_status: Delivery['delivery_status'] | null;
+}
+
+export interface CalendarDay {
+    date: string;
+    day: number;
+    isToday: boolean;
+    isCurrentMonth: boolean;
+    orders: CalendarOrder[];
+}
+
+export interface ExpenseCategory {
+    id: number;
+    name: string;
+    is_active: boolean;
+    sort_order: number;
+}
+
+export interface ExpenseRecord {
+    id: number;
+    expense_category_id: number;
+    user_id: number;
+    amount: string | number;
+    description: string;
+    expense_date: string;
+    notes: string | null;
+    category?: Pick<ExpenseCategory, 'id' | 'name'>;
+    user?: Pick<User, 'id' | 'name'>;
+}
+
+export interface InternalNotification {
+    id: number;
+    event_type: string;
+    title: string;
+    summary: string;
+    priority: 'normal' | 'high';
+    read_at: string | null;
+    created_at: string;
+    order_number?: string | null;
+    order_url: string | null;
 }
 
 export interface PageProps {
     auth: {
         user: User | null;
+    };
+    notificationSummary: {
+        unread_count: number;
+        recent: InternalNotification[];
     };
     flash: {
         success?: string;

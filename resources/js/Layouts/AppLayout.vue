@@ -1,14 +1,18 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue';
+import { ref, nextTick, onMounted, onUnmounted } from 'vue';
 import { Link, usePage, router } from '@inertiajs/vue3';
 import {
     LayoutDashboard,
     ShoppingBag,
     ClipboardList,
+    CalendarDays,
+    Banknote,
     UserRound,
     Users,
     Package,
     Tag,
+    Receipt,
+    ChartColumn,
     LogOut,
     Menu,
     X,
@@ -16,8 +20,10 @@ import {
     UserCheck,
     CheckCircle2,
     AlertCircle,
+    BellRing,
 } from 'lucide-vue-next';
 import type { PageProps } from '@/types';
+import NotificationBell from '@/Components/NotificationBell.vue';
 
 defineProps<{
     title?: string;
@@ -27,22 +33,48 @@ const page = usePage<PageProps>();
 const user = page.props.auth.user;
 
 const mobileMenuOpen = ref(false);
+const isDesktop = ref(false);
+const mobileMenuButton = ref<HTMLButtonElement | null>(null);
+const sidebar = ref<HTMLElement | null>(null);
+let desktopMediaQuery: MediaQueryList | null = null;
 
 const handleLogout = () => {
     router.post('/logout');
 };
 
+const closeMobileMenu = () => {
+    mobileMenuOpen.value = false;
+
+    if (!isDesktop.value) {
+        nextTick(() => mobileMenuButton.value?.focus());
+    }
+};
+
 const handleKeydown = (event: KeyboardEvent) => {
     if (event.key === 'Escape' && mobileMenuOpen.value) {
+        closeMobileMenu();
+    }
+};
+
+const updateViewportMode = (event?: MediaQueryListEvent) => {
+    isDesktop.value = event?.matches ?? desktopMediaQuery?.matches ?? false;
+
+    if (isDesktop.value) {
         mobileMenuOpen.value = false;
+    } else if (sidebar.value?.contains(document.activeElement)) {
+        closeMobileMenu();
     }
 };
 
 onMounted(() => {
+    desktopMediaQuery = window.matchMedia('(min-width: 1024px)');
+    updateViewportMode();
+    desktopMediaQuery.addEventListener('change', updateViewportMode);
     window.addEventListener('keydown', handleKeydown);
 });
 
 onUnmounted(() => {
+    desktopMediaQuery?.removeEventListener('change', updateViewportMode);
     window.removeEventListener('keydown', handleKeydown);
 });
 </script>
@@ -61,25 +93,33 @@ onUnmounted(() => {
                 </div>
             </div>
 
-            <button
-                type="button"
-                @click="mobileMenuOpen = !mobileMenuOpen"
-                :aria-expanded="mobileMenuOpen"
-                class="min-h-[44px] min-w-[44px] px-3 rounded-md text-[#5C3317] hover:bg-[#FDF8F3] border border-[#EADBCE] inline-flex items-center gap-1.5 text-xs font-semibold"
-                aria-label="Buka menu navigasi"
-            >
-                <Menu v-if="!mobileMenuOpen" class="w-5 h-5" aria-hidden="true" />
-                <X v-else class="w-5 h-5" aria-hidden="true" />
-                <span>Menu</span>
-            </button>
+            <div class="flex items-center gap-2">
+                <NotificationBell />
+                <button
+                    ref="mobileMenuButton"
+                    type="button"
+                    @click="mobileMenuOpen = !mobileMenuOpen"
+                    :aria-expanded="mobileMenuOpen"
+                    aria-controls="primary-navigation"
+                    class="min-h-[44px] min-w-[44px] px-3 rounded-md text-[#5C3317] hover:bg-[#FDF8F3] border border-[#EADBCE] inline-flex items-center gap-1.5 text-xs font-semibold"
+                    :aria-label="mobileMenuOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'"
+                >
+                    <Menu v-if="!mobileMenuOpen" class="w-5 h-5" aria-hidden="true" />
+                    <X v-else class="w-5 h-5" aria-hidden="true" />
+                    <span>Menu</span>
+                </button>
+            </div>
         </header>
 
         <!-- Sidebar Navigation -->
         <aside
+            ref="sidebar"
+            id="primary-navigation"
             :class="[
                 'fixed inset-y-0 left-0 z-40 w-64 bg-white border-r border-[#EADBCE] flex flex-col justify-between transition-transform duration-200 ease-in-out lg:static lg:translate-x-0',
                 mobileMenuOpen ? 'translate-x-0 shadow-xl' : '-translate-x-full'
             ]"
+            :inert="!isDesktop && !mobileMenuOpen"
             aria-label="Navigasi utama"
         >
             <div class="overflow-y-auto">
@@ -128,7 +168,7 @@ onUnmounted(() => {
 
                     <Link
                         href="/dashboard"
-                        @click="mobileMenuOpen = false"
+                        @click="closeMobileMenu"
                         :class="[
                             'min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-md text-xs font-semibold transition-colors',
                             $page.url === '/dashboard'
@@ -142,7 +182,7 @@ onUnmounted(() => {
 
                     <Link
                         href="/pos"
-                        @click="mobileMenuOpen = false"
+                        @click="closeMobileMenu"
                         :class="[
                             'min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-md text-xs font-semibold transition-colors',
                             $page.url.startsWith('/pos')
@@ -156,7 +196,7 @@ onUnmounted(() => {
 
                     <Link
                         href="/orders"
-                        @click="mobileMenuOpen = false"
+                        @click="closeMobileMenu"
                         :class="[
                             'min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-md text-xs font-semibold transition-colors',
                             $page.url.startsWith('/orders')
@@ -169,8 +209,36 @@ onUnmounted(() => {
                     </Link>
 
                     <Link
+                        href="/calendar"
+                        @click="closeMobileMenu"
+                        :class="[
+                            'min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-md text-xs font-semibold transition-colors',
+                            $page.url.startsWith('/calendar')
+                                ? 'bg-[#B35425] text-white shadow-xs'
+                                : 'text-[#5C3317] hover:bg-[#FDF8F3]'
+                        ]"
+                    >
+                        <CalendarDays class="w-4 h-4 shrink-0" aria-hidden="true" />
+                        <span>Kalender Pesanan</span>
+                    </Link>
+
+                    <Link
+                        href="/receivables"
+                        @click="closeMobileMenu"
+                        :class="[
+                            'min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-md text-xs font-semibold transition-colors',
+                            $page.url.startsWith('/receivables')
+                                ? 'bg-[#B35425] text-white shadow-xs'
+                                : 'text-[#5C3317] hover:bg-[#FDF8F3]'
+                        ]"
+                    >
+                        <Banknote class="w-4 h-4 shrink-0" aria-hidden="true" />
+                        <span>Piutang</span>
+                    </Link>
+
+                    <Link
                         href="/customers"
-                        @click="mobileMenuOpen = false"
+                        @click="closeMobileMenu"
                         :class="[
                             'min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-md text-xs font-semibold transition-colors',
                             $page.url.startsWith('/customers')
@@ -190,7 +258,7 @@ onUnmounted(() => {
 
                         <Link
                             href="/owner/products"
-                            @click="mobileMenuOpen = false"
+                            @click="closeMobileMenu"
                             :class="[
                                 'min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-md text-xs font-semibold transition-colors',
                                 $page.url.startsWith('/owner/products')
@@ -204,7 +272,7 @@ onUnmounted(() => {
 
                         <Link
                             href="/owner/pricing"
-                            @click="mobileMenuOpen = false"
+                            @click="closeMobileMenu"
                             :class="[
                                 'min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-md text-xs font-semibold transition-colors',
                                 $page.url.startsWith('/owner/pricing')
@@ -217,8 +285,50 @@ onUnmounted(() => {
                         </Link>
 
                         <Link
+                            href="/owner/expenses"
+                            @click="closeMobileMenu"
+                            :class="[
+                                'min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-md text-xs font-semibold transition-colors',
+                                $page.url.startsWith('/owner/expenses')
+                                    ? 'bg-[#B35425] text-white shadow-xs'
+                                    : 'text-[#5C3317] hover:bg-[#FDF8F3]'
+                            ]"
+                        >
+                            <Receipt class="w-4 h-4 shrink-0" aria-hidden="true" />
+                            <span>Pengeluaran</span>
+                        </Link>
+
+                        <Link
+                            href="/owner/reports"
+                            @click="closeMobileMenu"
+                            :class="[
+                                'min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-md text-xs font-semibold transition-colors',
+                                $page.url.startsWith('/owner/reports')
+                                    ? 'bg-[#B35425] text-white shadow-xs'
+                                    : 'text-[#5C3317] hover:bg-[#FDF8F3]'
+                            ]"
+                        >
+                            <ChartColumn class="w-4 h-4 shrink-0" aria-hidden="true" />
+                            <span>Laporan</span>
+                        </Link>
+
+                        <Link
+                            href="/owner/notification-settings"
+                            @click="closeMobileMenu"
+                            :class="[
+                                'min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-md text-xs font-semibold transition-colors',
+                                $page.url.startsWith('/owner/notification-settings')
+                                    ? 'bg-[#B35425] text-white shadow-xs'
+                                    : 'text-[#5C3317] hover:bg-[#FDF8F3]'
+                            ]"
+                        >
+                            <BellRing class="w-4 h-4 shrink-0" aria-hidden="true" />
+                            <span>Pengaturan Notifikasi</span>
+                        </Link>
+
+                        <Link
                             href="/owner/users"
-                            @click="mobileMenuOpen = false"
+                            @click="closeMobileMenu"
                             :class="[
                                 'min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-md text-xs font-semibold transition-colors',
                                 $page.url.startsWith('/owner/users')
@@ -249,7 +359,7 @@ onUnmounted(() => {
         <!-- Overlay backdrop for mobile -->
         <div
             v-if="mobileMenuOpen"
-            @click="mobileMenuOpen = false"
+            @click="closeMobileMenu"
             class="fixed inset-0 bg-black/30 z-30 lg:hidden"
             aria-hidden="true"
         ></div>
@@ -274,13 +384,17 @@ onUnmounted(() => {
                 <span>{{ $page.props.flash.error }}</span>
             </div>
 
+            <div class="hidden lg:flex justify-end px-4 sm:px-8 pt-4">
+                <NotificationBell />
+            </div>
+
             <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
                 <slot />
             </main>
 
             <!-- Operational Footer -->
             <footer class="border-t border-[#EADBCE] bg-white px-4 sm:px-8 py-4 text-center text-xs text-[#7A6F68]">
-                <span>Sistem Manajemen Bolen Sansaisha &bull; Versi 1.0 (Phase 4: POS, PO &amp; Pelanggan)</span>
+                <span>Sistem Manajemen Bolen Sansaisha &bull; Versi 1.0 (Phase 6: Dashboard &amp; Kalender)</span>
             </footer>
         </div>
     </div>

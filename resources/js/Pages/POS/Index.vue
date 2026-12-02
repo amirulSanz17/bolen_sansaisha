@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import MixComposerModal from '@/Components/Orders/MixComposerModal.vue';
@@ -15,7 +15,7 @@ import {
     AlertCircle,
     CheckCircle2,
 } from 'lucide-vue-next';
-import type { Customer, Product, ProductPackage, ProductPrice } from '@/types';
+import type { Customer, Product, ProductPackage, ProductPrice, PaymentMethod } from '@/types';
 
 const props = defineProps<{
     products: Product[];
@@ -143,6 +143,8 @@ const form = useForm({
     customer_id: null as number | null,
     delivery_method: 'pickup' as 'pickup' | 'delivery',
     discount: 0,
+    initial_payment_amount: 0,
+    initial_payment_method: 'tunai' as PaymentMethod,
     notes: '',
     items: [] as Array<{
         product_id: number | null;
@@ -159,6 +161,20 @@ const subtotal = computed(() => {
 
 const grandTotal = computed(() => {
     return Math.max(0, subtotal.value - (Number(form.discount) || 0));
+});
+
+const paymentAmountEdited = ref(false);
+const paymentMethods: Array<{ value: PaymentMethod; label: string }> = [
+    { value: 'tunai', label: 'Tunai' },
+    { value: 'transfer', label: 'Transfer bank' },
+    { value: 'qris', label: 'QRIS' },
+    { value: 'lainnya', label: 'Lainnya' },
+];
+
+watch(grandTotal, (total) => {
+    if (!paymentAmountEdited.value) {
+        form.initial_payment_amount = total;
+    }
 });
 
 const submitPos = () => {
@@ -413,6 +429,54 @@ const submitPos = () => {
                             <span>Total Tagihan</span>
                             <span>{{ formatRupiahExact(grandTotal) }}</span>
                         </div>
+                    </div>
+
+                    <div class="space-y-3">
+                        <h3 class="font-serif text-sm font-bold text-[#5C3317]">Pembayaran saat checkout</h3>
+                        <div>
+                            <label for="pos-payment-amount" class="block text-[11px] font-semibold text-[#5C3317] mb-1">
+                                Jumlah diterima (Rp)
+                            </label>
+                            <input
+                                id="pos-payment-amount"
+                                v-model.number="form.initial_payment_amount"
+                                @input="paymentAmountEdited = true"
+                                type="number"
+                                min="0"
+                                :max="grandTotal"
+                                step="0.01"
+                                class="w-full px-3 py-2.5 text-xs bg-[#FDF8F3]/50 border border-[#EADBCE] rounded-lg"
+                                aria-describedby="pos-payment-amount-error"
+                            />
+                            <p
+                                v-if="form.errors.initial_payment_amount"
+                                id="pos-payment-amount-error"
+                                role="alert"
+                                class="mt-1 text-xs text-rose-800"
+                            >
+                                {{ form.errors.initial_payment_amount }}
+                            </p>
+                        </div>
+                        <div>
+                            <label for="pos-payment-method" class="block text-[11px] font-semibold text-[#5C3317] mb-1">
+                                Metode pembayaran
+                            </label>
+                            <select
+                                id="pos-payment-method"
+                                v-model="form.initial_payment_method"
+                                class="w-full px-3 py-2.5 text-xs bg-[#FDF8F3]/50 border border-[#EADBCE] rounded-lg"
+                            >
+                                <option v-for="method in paymentMethods" :key="method.value" :value="method.value">
+                                    {{ method.label }}
+                                </option>
+                            </select>
+                            <p v-if="form.errors.initial_payment_method" role="alert" class="mt-1 text-xs text-rose-800">
+                                {{ form.errors.initial_payment_method }}
+                            </p>
+                        </div>
+                        <p class="text-[11px] text-[#5C3317]">
+                            Masukkan nominal yang diterima. Nilai awal mengikuti total tagihan dan dapat diubah untuk mencatat DP atau pembayaran sebagian.
+                        </p>
                     </div>
 
                     <button

@@ -142,6 +142,7 @@ class OrderController extends Controller
             'items.mixItems',
             'delivery',
             'statusHistories.user:id,name',
+            'payments.user:id,name',
         ]);
 
         $isOwner = $request->user()?->isOwner() ?? false;
@@ -163,6 +164,7 @@ class OrderController extends Controller
             'order' => $order,
             'products' => $products,
             'canViewHpp' => $isOwner,
+            'todayDate' => now()->toDateString(),
         ]);
     }
 

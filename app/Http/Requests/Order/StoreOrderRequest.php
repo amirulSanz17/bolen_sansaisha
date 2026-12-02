@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Order;
 
+use App\Models\Payment;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -25,6 +26,14 @@ class StoreOrderRequest extends FormRequest
             'delivery_address' => ['nullable', 'string', 'max:1000'],
             'delivery_notes' => ['nullable', 'string', 'max:1000'],
             'discount' => ['nullable', 'numeric', 'min:0', 'max:99999999'],
+            'initial_payment_amount' => ['nullable', 'numeric', 'decimal:0,2', 'min:0', 'max:9999999999.99'],
+            'initial_payment_method' => [
+                Rule::requiredIf(fn (): bool => $this->input('type') === 'pos'
+                    && is_numeric($this->input('initial_payment_amount'))
+                    && (float) $this->input('initial_payment_amount') > 0),
+                'nullable',
+                Rule::in(Payment::METHODS),
+            ],
             'notes' => ['nullable', 'string', 'max:2000'],
             'items' => ['required', 'array', 'min:1'],
             'items.*.package_id' => ['required', 'integer', 'exists:product_packages,id'],
@@ -42,6 +51,7 @@ class StoreOrderRequest extends FormRequest
         return [
             'customer_id.required_if' => 'Pelanggan wajib dipilih untuk pesanan Pre-Order (PO).',
             'delivery_date.required_if' => 'Tanggal penyerahan wajib diisi untuk pesanan Pre-Order (PO).',
+            'initial_payment_method.required' => 'Metode pembayaran wajib dipilih jika pembayaran awal dicatat.',
             'items.required' => 'Tambahkan minimal 1 item bolen ke dalam pesanan.',
             'items.min' => 'Tambahkan minimal 1 item bolen ke dalam pesanan.',
         ];

@@ -1,19 +1,22 @@
 <?php
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\Owner\ExpenseCategoryController;
+use App\Http\Controllers\Owner\ExpenseController;
+use App\Http\Controllers\Owner\NotificationSettingController;
 use App\Http\Controllers\Owner\ProductController;
 use App\Http\Controllers\Owner\ProductPackageController;
 use App\Http\Controllers\Owner\ProductPricingController;
+use App\Http\Controllers\Owner\ReportController;
 use App\Http\Controllers\Owner\UserController;
+use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\PosController;
-use App\Models\Order;
-use App\Models\Product;
-use App\Models\ProductPackage;
-use App\Models\ProductPrice;
 use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
 
 /*
 |--------------------------------------------------------------------------
@@ -36,30 +39,10 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
 
     // Unified Dashboard Entry
-    Route::get('/dashboard', function () {
-        $user = request()->user();
-        $summary = null;
-
-        if ($user && $user->isOwner()) {
-            $summary = [
-                'activeProducts' => Product::where('is_active', true)->count(),
-                'activePackages' => ProductPackage::where('is_active', true)->where('quantity', '!=', 4)->count(),
-                'configuredPrices' => ProductPrice::where('selling_price', '>', 0)->count(),
-                'totalPriceSlots' => ProductPrice::count(),
-            ];
-        }
-
-        $today = now()->toDateString();
-        $operationalSummary = [
-            'todayOrders' => Order::whereDate('delivery_date', $today)->where('status', '!=', 'dibatalkan')->count(),
-            'activePreOrders' => Order::where('type', 'po')->whereNotIn('status', ['selesai', 'dibatalkan'])->count(),
-        ];
-
-        return Inertia::render('Dashboard', [
-            'catalogSummary' => $summary,
-            'operationalSummary' => $operationalSummary,
-        ]);
-    })->name('dashboard');
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::patch('/notifications/{internalNotification}/read', [NotificationController::class, 'markAsRead'])
+        ->name('notifications.read');
 
     // POS (Penjualan Langsung)
     Route::get('/pos', [PosController::class, 'index'])->name('pos.index');
@@ -69,6 +52,10 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
     Route::get('/orders/create', [OrderController::class, 'create'])->name('orders.create');
     Route::post('/orders', [OrderController::class, 'store'])->name('orders.store');
+    Route::get('/calendar', [CalendarController::class, 'index'])->name('calendar.index');
+    Route::get('/receivables', [PaymentController::class, 'receivables'])->name('payments.receivables');
+    Route::post('/orders/{order}/payments', [PaymentController::class, 'store'])->name('payments.store');
+    Route::get('/orders/{order}/receipt', [PaymentController::class, 'receipt'])->name('orders.receipt');
     Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
     Route::patch('/orders/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.update-status');
     Route::patch('/orders/{order}/delivery', [OrderController::class, 'updateDelivery'])->name('orders.update-delivery');
@@ -81,6 +68,20 @@ Route::middleware(['auth', 'active'])->group(function () {
 
     // Owner Dedicated Routes
     Route::middleware('role:owner')->prefix('owner')->name('owner.')->group(function () {
+        Route::get('/notification-settings', [NotificationSettingController::class, 'index'])
+            ->name('notification-settings.index');
+        Route::put('/notification-settings', [NotificationSettingController::class, 'update'])
+            ->name('notification-settings.update');
+
+        // Operational Expenses & Reports
+        Route::get('/expenses', [ExpenseController::class, 'index'])->name('expenses.index');
+        Route::post('/expenses', [ExpenseController::class, 'store'])->name('expenses.store');
+        Route::put('/expenses/{expense}', [ExpenseController::class, 'update'])->name('expenses.update');
+        Route::post('/expense-categories', [ExpenseCategoryController::class, 'store'])->name('expense-categories.store');
+        Route::put('/expense-categories/{expenseCategory}', [ExpenseCategoryController::class, 'update'])
+            ->name('expense-categories.update');
+        Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+
         // User & Staff Management
         Route::get('/users', [UserController::class, 'index'])->name('users.index');
         Route::get('/users/create', [UserController::class, 'create'])->name('users.create');
