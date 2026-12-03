@@ -93,6 +93,19 @@ const formatTime = (time: string | null): string => {
     return time ? time.slice(0, 5) : 'Waktu belum diatur';
 };
 
+const handleDateChange = (event: Event): void => {
+    const target = event.target;
+
+    if (target instanceof HTMLInputElement && target.value) {
+        router.get('/calendar', {
+            view: props.view,
+            date: target.value,
+        }, {
+            preserveScroll: true,
+        });
+    }
+};
+
 const dayLink = (date: string): string => `/calendar?view=day&date=${date}`;
 const viewLink = (view: CalendarView): string => `/calendar?view=${view}&date=${props.selectedDate}`;
 </script>
@@ -111,7 +124,7 @@ const viewLink = (view: CalendarView): string => `/calendar?view=${view}&date=${
                     <h1 class="mt-1 font-serif text-2xl font-bold text-artisan-brown sm:text-3xl">
                         Kalender Pesanan
                     </h1>
-                    <p class="mt-1 text-sm text-artisan-brown">
+                    <p v-if="view !== 'day'" class="mt-1 text-sm text-artisan-brown">
                         {{ periodLabel }}
                     </p>
                 </div>
@@ -135,32 +148,63 @@ const viewLink = (view: CalendarView): string => `/calendar?view=${view}&date=${
             </header>
 
             <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-artisan-border bg-white p-3 sm:p-4">
-                <Link
-                    :href="`/calendar?view=${view}&date=${previousDate}`"
-                    class="inline-flex min-h-11 items-center gap-1 rounded-md px-3 text-sm font-semibold text-artisan-brown hover:bg-artisan-cream active:bg-artisan-surface-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-artisan-primary-hover"
-                >
-                    <ChevronLeft class="h-4 w-4" aria-hidden="true" />
-                    Sebelumnya
-                </Link>
-                <Link
-                    :href="`/calendar?view=${view}&date=${todayDate}`"
-                    class="inline-flex min-h-11 items-center rounded-md border border-artisan-primary-hover px-4 text-sm font-semibold text-artisan-brown hover:bg-artisan-cream active:bg-artisan-surface-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-artisan-primary-hover"
-                >
-                    Hari ini
-                </Link>
-                <Link
-                    :href="`/calendar?view=${view}&date=${nextDate}`"
-                    class="inline-flex min-h-11 items-center gap-1 rounded-md px-3 text-sm font-semibold text-artisan-brown hover:bg-artisan-cream active:bg-artisan-surface-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-artisan-primary-hover"
-                >
-                    Berikutnya
-                    <ChevronRight class="h-4 w-4" aria-hidden="true" />
-                </Link>
+                <div class="flex min-h-11 flex-1 items-center justify-between gap-1 sm:flex-none sm:justify-start sm:gap-3">
+                    <Link
+                        :href="`/calendar?view=${view}&date=${previousDate}`"
+                        aria-label="Periode sebelumnya"
+                        class="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-md px-2 text-sm font-semibold text-artisan-brown hover:bg-artisan-cream active:bg-artisan-surface-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-artisan-primary-hover sm:px-3"
+                    >
+                        <ChevronLeft class="h-4 w-4" aria-hidden="true" />
+                        <span class="hidden sm:inline">Sebelumnya</span>
+                    </Link>
+                    <Link
+                        :href="`/calendar?view=${view}&date=${todayDate}`"
+                        class="inline-flex min-h-11 items-center justify-center rounded-md border border-artisan-primary-hover px-4 text-sm font-semibold text-artisan-brown hover:bg-artisan-cream active:bg-artisan-surface-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-artisan-primary-hover"
+                    >
+                        Hari ini
+                    </Link>
+                    <Link
+                        :href="`/calendar?view=${view}&date=${nextDate}`"
+                        aria-label="Periode berikutnya"
+                        class="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-md px-2 text-sm font-semibold text-artisan-brown hover:bg-artisan-cream active:bg-artisan-surface-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-artisan-primary-hover sm:px-3"
+                    >
+                        <span class="hidden sm:inline">Berikutnya</span>
+                        <ChevronRight class="h-4 w-4" aria-hidden="true" />
+                    </Link>
+                </div>
+                <div class="w-full sm:w-auto sm:min-w-48">
+                    <label for="calendar-date" class="mb-1 block text-xs font-semibold text-artisan-brown">
+                        Pilih tanggal
+                    </label>
+                    <input
+                        id="calendar-date"
+                        type="date"
+                        :value="selectedDate"
+                        :aria-invalid="dateError ? 'true' : undefined"
+                        :aria-describedby="dateError ? 'calendar-date-error' : undefined"
+                        @change="handleDateChange"
+                        class="min-h-11 w-full rounded-md border border-artisan-border-strong bg-artisan-cream px-3 text-sm text-artisan-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-artisan-primary-hover sm:w-48"
+                    />
+                </div>
+            </div>
+
+            <div v-if="view === 'day'" class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div class="rounded-xl border border-artisan-border bg-white p-4">
+                    <p class="text-xs font-semibold uppercase tracking-wide text-artisan-muted">Tanggal penyerahan</p>
+                    <p class="mt-1 font-serif text-lg font-bold text-artisan-brown">{{ periodLabel }}</p>
+                </div>
+                <div class="rounded-xl border border-artisan-primary-hover bg-artisan-cream p-4">
+                    <p class="text-xs font-semibold uppercase tracking-wide text-artisan-brown">Jumlah pesanan</p>
+                    <p class="mt-1 font-serif text-lg font-bold text-artisan-brown">
+                        {{ days[0]?.orders.length ?? 0 }} pesanan
+                    </p>
+                </div>
             </div>
 
             <p v-if="navigationLoading" role="status" aria-live="polite" class="text-sm font-medium text-artisan-brown">
                 Memuat jadwal pesanan...
             </p>
-            <p v-if="dateError" role="alert" class="rounded-lg border border-artisan-primary-hover bg-white p-3 text-sm font-medium text-artisan-brown">
+            <p v-if="dateError" id="calendar-date-error" role="alert" class="rounded-lg border border-artisan-primary-hover bg-white p-3 text-sm font-medium text-artisan-brown">
                 {{ dateError }}
             </p>
 
@@ -179,16 +223,26 @@ const viewLink = (view: CalendarView): string => `/calendar?view=${view}&date=${
                         v-for="day in days"
                         :key="day.date"
                         :href="dayLink(day.date)"
+                        :aria-current="day.date === selectedDate ? 'date' : undefined"
                         :aria-label="`Buka jadwal ${formatDate(day.date, { day: 'numeric', month: 'long', year: 'numeric' })}, ${day.orders.length} pesanan`"
                         :class="[
                             'flex min-h-[58px] min-w-0 flex-col items-center justify-center gap-1 border-b border-r border-artisan-border px-1 py-2 text-sm transition-colors hover:bg-artisan-cream active:bg-artisan-surface-soft focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-artisan-primary-hover sm:min-h-[76px] sm:items-start sm:justify-start sm:p-2',
                             day.isToday ? 'bg-artisan-surface-soft font-bold' : 'bg-white',
                             day.isCurrentMonth ? 'text-artisan-brown' : 'text-artisan-muted',
+                            day.date === selectedDate ? 'ring-2 ring-inset ring-artisan-primary' : '',
                         ]"
                     >
-                        <span>{{ day.day }}</span>
-                        <span v-if="day.orders.length" class="text-[11px] font-semibold sm:text-xs">
-                            {{ day.orders.length }}
+                        <span class="font-bold">{{ day.day }}</span>
+                        <span
+                            :class="[
+                                'inline-flex max-w-full items-center rounded px-1 py-0.5 text-[9px] font-semibold leading-3 sm:text-[11px]',
+                                day.orders.length
+                                    ? 'bg-artisan-primary text-white'
+                                    : 'bg-artisan-surface-soft text-artisan-brown',
+                            ]"
+                        >
+                            <span class="sm:hidden">{{ day.orders.length }}</span>
+                            <span class="hidden sm:inline">{{ day.orders.length }} pesanan</span>
                         </span>
                     </Link>
                 </div>
@@ -204,9 +258,14 @@ const viewLink = (view: CalendarView): string => `/calendar?view=${view}&date=${
                     ]"
                 >
                     <div class="flex flex-wrap items-center justify-between gap-2">
-                        <h2 class="font-serif text-lg font-bold text-artisan-brown">
-                            {{ formatDate(day.date, { weekday: 'long', day: 'numeric', month: 'long' }) }}
-                        </h2>
+                        <div>
+                            <h2 class="font-serif text-lg font-bold text-artisan-brown">
+                                {{ formatDate(day.date, { weekday: 'long', day: 'numeric', month: 'long' }) }}
+                            </h2>
+                            <p class="mt-1 text-sm font-semibold text-artisan-brown">
+                                {{ day.orders.length }} pesanan
+                            </p>
+                        </div>
                         <Link
                             :href="dayLink(day.date)"
                             class="inline-flex min-h-11 items-center rounded-md px-3 text-sm font-semibold text-artisan-brown underline decoration-artisan-primary underline-offset-4 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-artisan-primary-hover"
@@ -276,9 +335,12 @@ const viewLink = (view: CalendarView): string => `/calendar?view=${view}&date=${
                 </h2>
                 <div v-if="hasOrders" class="mt-3 space-y-4">
                     <div v-for="day in ordersByDate" :key="day.date">
-                        <h3 class="font-semibold text-artisan-brown">
-                            {{ formatDate(day.date, { weekday: 'long', day: 'numeric', month: 'long' }) }}
-                        </h3>
+                        <div class="flex flex-wrap items-baseline justify-between gap-2">
+                            <h3 class="font-semibold text-artisan-brown">
+                                {{ formatDate(day.date, { weekday: 'long', day: 'numeric', month: 'long' }) }}
+                            </h3>
+                            <span class="text-sm font-semibold text-artisan-brown">{{ day.orders.length }} pesanan</span>
+                        </div>
                         <ul class="mt-1 divide-y divide-artisan-border">
                             <li v-for="order in day.orders" :key="order.id" class="flex flex-col gap-2 py-2 sm:flex-row sm:items-center sm:justify-between">
                                 <div class="min-w-0">

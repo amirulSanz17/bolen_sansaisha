@@ -20,6 +20,7 @@ import {
     AlertCircle,
 } from 'lucide-vue-next';
 import type { PageProps } from '@/types';
+import ThemeToggle from '@/Components/ThemeToggle.vue';
 
 defineProps<{
     title?: string;
@@ -80,9 +81,7 @@ onUnmounted(() => {
         <!-- Mobile Header Bar -->
         <header class="lg:hidden bg-white border-b border-artisan-border px-4 py-2.5 flex items-center justify-between sticky top-0 z-30">
             <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-lg bg-artisan-primary text-white font-bold flex items-center justify-center text-sm shadow-xs">
-                    BS
-                </div>
+                <img src="/images/logo-bolen-sansaisha.png" alt="" class="h-9 w-9 shrink-0 object-contain" />
                 <div>
                     <span class="font-serif font-bold text-sm text-artisan-brown block leading-tight">Bolen Sansaisha</span>
                     <span class="text-[11px] text-artisan-muted font-medium block">Sistem Manajemen</span>
@@ -90,6 +89,7 @@ onUnmounted(() => {
             </div>
 
             <div class="flex items-center gap-2">
+                <ThemeToggle compact />
                 <button
                     ref="mobileMenuButton"
                     type="button"
@@ -120,9 +120,7 @@ onUnmounted(() => {
             <div class="overflow-y-auto">
                 <!-- Brand Header -->
                 <div class="p-5 border-b border-artisan-border hidden lg:flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-lg bg-artisan-primary text-white font-bold flex items-center justify-center text-base shadow-sm">
-                        BS
-                    </div>
+                    <img src="/images/logo-bolen-sansaisha.png" alt="" class="h-10 w-10 shrink-0 object-contain" />
                     <div>
                         <p class="font-serif font-bold text-base text-artisan-brown leading-tight">Bolen Sansaisha</p>
                         <p class="text-xs text-artisan-muted font-medium">Sistem Manajemen Usaha</p>
@@ -297,7 +295,8 @@ onUnmounted(() => {
             </div>
 
             <!-- Sidebar Bottom / Logout -->
-            <div class="p-3 border-t border-artisan-border">
+            <div class="space-y-2 border-t border-artisan-border p-3">
+                <ThemeToggle class="w-full" />
                 <button
                     type="button"
                     @click="handleLogout"
@@ -313,7 +312,7 @@ onUnmounted(() => {
         <div
             v-if="mobileMenuOpen"
             @click="closeMobileMenu"
-            class="fixed inset-0 bg-black/30 z-30 lg:hidden"
+            class="fixed inset-0 bg-black/30 z-20 lg:hidden"
             aria-hidden="true"
         ></div>
 

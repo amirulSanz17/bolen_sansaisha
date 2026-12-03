@@ -1,11 +1,13 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { Head, Link, router } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import StatusBadge from '@/Components/Orders/StatusBadge.vue';
 import { formatRupiahExact } from '@/utils/currency';
 import { Plus, Search, ClipboardList, ShoppingBag, Eye } from 'lucide-vue-next';
 import type { Customer, Order } from '@/types';
+
+type ExportFormat = 'xlsx' | 'pdf' | 'csv';
 
 const props = defineProps<{
     orders: {
@@ -30,6 +32,19 @@ const status = ref(props.filters.status ?? '');
 const customerId = ref(props.filters.customer_id ?? '');
 const dateFrom = ref(props.filters.date_from ?? '');
 const dateTo = ref(props.filters.date_to ?? '');
+const exportDateFrom = ref('');
+const exportDateTo = ref('');
+const exportDateRangeInvalid = computed(
+    () => Boolean(exportDateFrom.value && exportDateTo.value && exportDateFrom.value > exportDateTo.value)
+);
+const canExport = computed(
+    () => Boolean(exportDateFrom.value && exportDateTo.value && !exportDateRangeInvalid.value)
+);
+const exportFormats: { value: ExportFormat; label: string }[] = [
+    { value: 'xlsx', label: 'Excel (.xlsx)' },
+    { value: 'pdf', label: 'PDF' },
+    { value: 'csv', label: 'CSV' },
+];
 
 let searchTimer: ReturnType<typeof setTimeout>;
 
@@ -62,6 +77,19 @@ const resetFilters = () => {
     customerId.value = '';
     dateFrom.value = '';
     dateTo.value = '';
+};
+
+const downloadExport = (format: ExportFormat): void => {
+    if (!canExport.value) {
+        return;
+    }
+
+    const params = new URLSearchParams({
+        date_from: exportDateFrom.value,
+        date_to: exportDateTo.value,
+    });
+
+    window.location.assign(`/orders/export/${format}?${params.toString()}`);
 };
 </script>
 
@@ -191,6 +219,70 @@ const resetFilters = () => {
                     </button>
                 </div>
             </div>
+
+            <section aria-labelledby="transaction-export-heading" class="rounded-xl border border-artisan-border bg-white p-4 sm:p-5">
+                <div>
+                    <h2 id="transaction-export-heading" class="font-serif text-lg font-bold text-artisan-brown">
+                        Ekspor laporan transaksi
+                    </h2>
+                    <p class="mt-1 text-sm text-artisan-brown">
+                        Pilih rentang tanggal transaksi. Rentang ini memakai tanggal transaksi, bukan jadwal penyerahan.
+                    </p>
+                </div>
+
+                <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div>
+                        <label for="export-date-from" class="mb-1 block text-sm font-semibold text-artisan-brown">
+                            Tanggal transaksi dari
+                        </label>
+                        <input
+                            id="export-date-from"
+                            v-model="exportDateFrom"
+                            type="date"
+                            :max="exportDateTo || undefined"
+                            required
+                            class="min-h-11 w-full rounded-lg border border-artisan-border bg-white px-3 text-sm text-artisan-brown focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-artisan-primary-hover"
+                        />
+                    </div>
+                    <div>
+                        <label for="export-date-to" class="mb-1 block text-sm font-semibold text-artisan-brown">
+                            Tanggal transaksi sampai
+                        </label>
+                        <input
+                            id="export-date-to"
+                            v-model="exportDateTo"
+                            type="date"
+                            :min="exportDateFrom || undefined"
+                            :aria-invalid="exportDateRangeInvalid"
+                            :aria-describedby="exportDateRangeInvalid ? 'export-date-range-error' : undefined"
+                            required
+                            class="min-h-11 w-full rounded-lg border border-artisan-border bg-white px-3 text-sm text-artisan-brown focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-artisan-primary-hover"
+                        />
+                    </div>
+                </div>
+
+                <p
+                    v-if="exportDateRangeInvalid"
+                    id="export-date-range-error"
+                    role="alert"
+                    class="mt-2 text-sm font-medium text-artisan-brown"
+                >
+                    Tanggal akhir harus sama dengan atau setelah tanggal awal.
+                </p>
+
+                <div class="mt-4 flex flex-wrap gap-2">
+                    <button
+                        v-for="format in exportFormats"
+                        :key="format.value"
+                        type="button"
+                        :disabled="!canExport"
+                        class="min-h-11 cursor-pointer rounded-lg border border-artisan-primary-hover px-4 py-2 text-sm font-semibold text-artisan-brown transition-colors hover:bg-artisan-cream active:bg-artisan-surface-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-artisan-primary-hover disabled:cursor-not-allowed disabled:bg-artisan-surface-soft disabled:hover:bg-artisan-surface-soft"
+                        @click="downloadExport(format.value)"
+                    >
+                        {{ format.label }}
+                    </button>
+                </div>
+            </section>
 
             <!-- Empty State -->
             <div v-if="orders.data.length === 0" class="bg-white border border-artisan-border rounded-xl p-8 text-center">

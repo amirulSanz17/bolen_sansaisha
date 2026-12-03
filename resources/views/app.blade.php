@@ -6,6 +6,12 @@
 
         <title inertia>{{ config('app.name', 'Bolen Sansaisha') }}</title>
 
+        <script>
+            if (localStorage.getItem('bolen-sansaisha-theme') === 'dark') {
+                document.documentElement.classList.add('dark');
+            }
+        </script>
+
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

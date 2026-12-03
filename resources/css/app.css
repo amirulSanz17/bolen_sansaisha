@@ -68,3 +68,92 @@
         outline-offset: 2px;
     }
 }
+
+html.dark {
+    color-scheme: dark;
+
+    --color-artisan-cream: #181411;
+    --color-artisan-card: #231d19;
+    --color-artisan-primary-hover: #D0875B;
+    --color-artisan-primary-deep: #F0B58D;
+    --color-artisan-accent-hover: #DF956B;
+    --color-artisan-brown: #F0D8C2;
+    --color-artisan-brown-deep: #FFF0E1;
+    --color-artisan-brown-medium: #E8C4A2;
+    --color-artisan-amber: #F4BB59;
+    --color-artisan-text: #F3E9E1;
+    --color-artisan-text-soft: #E6D8CC;
+    --color-artisan-muted: #C4B5A8;
+    --color-artisan-muted-deep: #D7C8BA;
+    --color-artisan-muted-strong: #D0C0B4;
+    --color-artisan-muted-contrast: #D9C9BC;
+    --color-artisan-border: #806B59;
+    --color-artisan-border-strong: #8A7465;
+    --color-artisan-border-muted: #806B59;
+    --color-artisan-border-accent: #9B6446;
+    --color-artisan-border-soft: #806B59;
+    --color-artisan-border-warm: #806B59;
+    --color-artisan-border-warm-light: #806B59;
+    --color-artisan-border-light: #806B59;
+    --color-artisan-surface-border: #806B59;
+    --color-artisan-surface-soft: #35271E;
+    --color-artisan-surface-muted: #2D2520;
+}
+
+html.dark body {
+    background-color: var(--color-artisan-cream);
+    color: var(--color-artisan-text);
+}
+
+html.dark .bg-white,
+html.dark .bg-white\/80,
+html.dark .focus\:bg-white:focus,
+html.dark .hover\:bg-white:hover {
+    background-color: var(--color-artisan-card);
+}
+
+html.dark .bg-amber-50 {
+    background-color: #382815;
+}
+
+html.dark .text-amber-950,
+html.dark .text-amber-900,
+html.dark .text-amber-800,
+html.dark .text-amber-700 {
+    color: #F4C77D;
+}
+
+html.dark .border-amber-200,
+html.dark .border-amber-300 {
+    border-color: #A77742;
+}
+
+html.dark .bg-emerald-50 {
+    background-color: #173327;
+}
+
+html.dark .text-emerald-900,
+html.dark .text-emerald-800,
+html.dark .text-emerald-700,
+html.dark .text-emerald-600 {
+    color: #A7E4B7;
+}
+
+html.dark .border-emerald-200 {
+    border-color: #4B8F62;
+}
+
+html.dark .bg-rose-50 {
+    background-color: #3A2022;
+}
+
+html.dark .text-rose-900,
+html.dark .text-rose-800,
+html.dark .text-rose-700,
+html.dark .text-rose-600 {
+    color: #FFB9B7;
+}
+
+html.dark .border-rose-200 {
+    border-color: #C2666E;
+}

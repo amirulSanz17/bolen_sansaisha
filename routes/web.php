@@ -5,6 +5,7 @@ use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\OrderExportController;
 use App\Http\Controllers\Owner\ProductController;
 use App\Http\Controllers\Owner\ProductPackageController;
 use App\Http\Controllers\Owner\ProductPricingController;
@@ -43,6 +44,9 @@ Route::middleware(['auth', 'active'])->group(function () {
 
     // Pre-Order & Unified Order Management
     Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
+    Route::get('/orders/export/{format}', [OrderExportController::class, 'download'])
+        ->whereIn('format', ['xlsx', 'pdf', 'csv'])
+        ->name('orders.export');
     Route::get('/orders/create', [OrderController::class, 'create'])->name('orders.create');
     Route::post('/orders', [OrderController::class, 'store'])->name('orders.store');
     Route::get('/calendar', [CalendarController::class, 'index'])->name('calendar.index');

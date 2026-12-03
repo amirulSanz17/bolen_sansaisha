@@ -31,9 +31,7 @@ defineProps<{
         <header class="border-b border-artisan-border bg-white/80 backdrop-blur-sm sticky top-0 z-10">
             <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
                 <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-lg bg-artisan-accent flex items-center justify-center text-white font-bold text-lg shadow-sm">
-                        BS
-                    </div>
+                    <img src="/images/logo-bolen-sansaisha.png" alt="" class="h-10 w-10 shrink-0 object-contain" />
                     <div>
                         <h1 class="font-serif text-xl font-bold tracking-tight text-artisan-brown">
                             Bolen Sansaisha

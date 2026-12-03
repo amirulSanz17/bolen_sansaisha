@@ -11,6 +11,7 @@ Aplikasi internal untuk mencatat penjualan Bolen Sansaisha, mengelola pesanan da
 - **Kalender dan dashboard:** pantau jadwal, pesanan terlambat, dan pesanan yang siap diserahkan.
 - **Pembayaran:** catat DP, pelunasan, dan refund dengan metode tunai, transfer, QRIS, atau lainnya. Struk tersedia per pesanan.
 - **Laporan Owner:** lihat omzet berdasarkan pesanan yang telah diserahkan serta penerimaan dan refund berdasarkan tanggal transaksi.
+- **Ekspor transaksi:** Owner dan Staff dapat mengunduh laporan Excel, PDF, atau CSV berdasarkan rentang tanggal transaksi, termasuk rincian item dan pembayaran. Filter ini memakai tanggal transaksi, bukan tanggal penyerahan.
 - **Akses berdasarkan peran:** Owner mengelola katalog, harga, laporan, dan akun Staff. Owner dan Staff dapat menangani pesanan dan transaksi sesuai aksesnya.
 
 Harga varian dan harga paket mix belum diisi oleh seeder. Owner perlu mengaturnya sebelum produk dapat digunakan dalam transaksi. Harga pesanan disimpan saat transaksi dibuat agar perubahan harga katalog tidak mengubah pesanan sebelumnya.
@@ -24,16 +25,18 @@ Proyek ini tidak mencakup modul HPP, stok, pengeluaran, notifikasi operasional, 
 | Backend | PHP 8.3+, Laravel 13 |
 | Frontend | Vue 3, TypeScript, Inertia.js 3 |
 | Styling dan bundling | Tailwind CSS 4, Vite 8 |
+| Ekspor laporan | Laravel Excel 4, Laravel DomPDF 3 |
 | Database | SQLite (konfigurasi awal) atau MySQL |
 
 ## Persyaratan
 
 - PHP 8.3+ dan ekstensi yang dibutuhkan Laravel
+- Ekstensi PHP GD untuk instalasi pustaka ekspor Excel
 - Composer
 - Node.js dan npm
 - SQLite atau MySQL
 
-Contoh perintah menggunakan Windows PowerShell. Pastikan konfigurasi database di `.env` sesuai dengan lingkungan lokal.
+Contoh perintah menggunakan Windows PowerShell. Pastikan ekstensi GD aktif pada PHP CLI dan web server sebelum memasang dependensi. Gunakan `php --ini` untuk menemukan `php.ini` yang aktif; bila GD belum aktif, tambahkan atau aktifkan `extension=gd`, lalu mulai ulang Laragon dan terminal. Pastikan konfigurasi database di `.env` sesuai dengan lingkungan lokal.
 
 ## Menjalankan Secara Lokal
 

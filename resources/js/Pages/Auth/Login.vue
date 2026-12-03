@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useForm, Head } from '@inertiajs/vue3';
 import { Lock, Mail, ArrowRight, ShieldCheck, UserCheck, AlertCircle } from 'lucide-vue-next';
+import ThemeToggle from '@/Components/ThemeToggle.vue';
 
 const form = useForm({
     email: '',
@@ -30,11 +31,13 @@ const fillQuickCredentials = (role: 'owner' | 'staff') => {
 
     <div class="min-h-screen bg-artisan-cream text-artisan-text flex flex-col justify-center items-center px-4 py-8 sm:px-6">
         <div class="w-full max-w-md">
+            <div class="mb-4 flex justify-end">
+                <ThemeToggle />
+            </div>
+
             <!-- Brand Logo & Header -->
             <div class="text-center mb-8">
-                <div class="w-14 h-14 rounded-2xl bg-artisan-accent text-white font-serif font-bold text-2xl flex items-center justify-center mx-auto shadow-md mb-3">
-                    BS
-                </div>
+                <img src="/images/logo-bolen-sansaisha.png" alt="" class="mx-auto mb-3 block h-14 w-14 object-contain" />
                 <h1 class="font-serif text-2xl sm:text-3xl font-bold text-artisan-brown tracking-tight">
                     Bolen Sansaisha
                 </h1>
