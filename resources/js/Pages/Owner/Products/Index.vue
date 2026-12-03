@@ -329,7 +329,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
                                         <button
                                             type="button"
                                             @click="openEditProduct(item)"
-                                            class="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-artisan-border text-artisan-brown hover:bg-artisan-cream font-semibold text-xs transition-colors"
+                                            class="min-h-10 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-artisan-border text-artisan-brown hover:bg-artisan-cream font-semibold text-xs transition-colors"
                                         >
                                             <Edit3 class="w-3.5 h-3.5" aria-hidden="true" />
                                             <span>Ubah</span>
@@ -441,7 +441,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
                                         <button
                                             type="button"
                                             @click="openEditPackage(pkg)"
-                                            class="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-artisan-border text-artisan-brown hover:bg-artisan-cream font-semibold text-xs transition-colors"
+                                            class="min-h-10 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-artisan-border text-artisan-brown hover:bg-artisan-cream font-semibold text-xs transition-colors"
                                         >
                                             <Edit3 class="w-3.5 h-3.5" aria-hidden="true" />
                                             <span>Atur</span>
@@ -472,7 +472,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
                     <button
                         type="button"
                         @click="closeProductModal"
-                        class="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-md text-artisan-muted hover:text-artisan-brown hover:bg-white"
+                        class="min-h-10 min-w-10 inline-flex items-center justify-center rounded-md text-artisan-muted hover:text-artisan-brown hover:bg-white"
                         aria-label="Tutup jendela varian"
                     >
                         <X class="w-5 h-5" aria-hidden="true" />
@@ -573,7 +573,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleKeydown));
                     <button
                         type="button"
                         @click="closePackageModal"
-                        class="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-md text-artisan-muted hover:text-artisan-brown hover:bg-white"
+                        class="min-h-10 min-w-10 inline-flex items-center justify-center rounded-md text-artisan-muted hover:text-artisan-brown hover:bg-white"
                         aria-label="Tutup jendela paket"
                     >
                         <X class="w-5 h-5" aria-hidden="true" />

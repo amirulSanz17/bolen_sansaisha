@@ -136,7 +136,7 @@ const viewLink = (view: CalendarView): string => `/calendar?view=${view}&date=${
                         :href="viewLink(option.value)"
                         :aria-current="view === option.value ? 'page' : undefined"
                         :class="[
-                            'inline-flex min-h-[40px] items-center justify-center rounded-md px-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-artisan-primary-hover',
+                            'inline-flex min-h-10 items-center justify-center rounded-md px-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-artisan-primary-hover',
                             view === option.value
                                 ? 'bg-artisan-primary text-white'
                                 : 'text-artisan-brown hover:bg-artisan-cream active:bg-artisan-surface-soft',
@@ -226,7 +226,7 @@ const viewLink = (view: CalendarView): string => `/calendar?view=${view}&date=${
                         :aria-current="day.date === selectedDate ? 'date' : undefined"
                         :aria-label="`Buka jadwal ${formatDate(day.date, { day: 'numeric', month: 'long', year: 'numeric' })}, ${day.orders.length} pesanan`"
                         :class="[
-                            'flex min-h-[58px] min-w-0 flex-col items-center justify-center gap-1 border-b border-r border-artisan-border px-1 py-2 text-sm transition-colors hover:bg-artisan-cream active:bg-artisan-surface-soft focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-artisan-primary-hover sm:min-h-[76px] sm:items-start sm:justify-start sm:p-2',
+                            'flex min-h-14.5 min-w-0 flex-col items-center justify-center gap-1 border-b border-r border-artisan-border px-1 py-2 text-sm transition-colors hover:bg-artisan-cream active:bg-artisan-surface-soft focus-visible:z-10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-artisan-primary-hover sm:min-h-19 sm:items-start sm:justify-start sm:p-2',
                             day.isToday ? 'bg-artisan-surface-soft font-bold' : 'bg-white',
                             day.isCurrentMonth ? 'text-artisan-brown' : 'text-artisan-muted',
                             day.date === selectedDate ? 'ring-2 ring-inset ring-artisan-primary' : '',
@@ -283,7 +283,7 @@ const viewLink = (view: CalendarView): string => `/calendar?view=${view}&date=${
                                 >
                                     {{ order.order_number }}
                                 </Link>
-                                <p class="mt-1 break-words text-sm text-artisan-brown">
+                                <p class="mt-1 wrap-break-word text-sm text-artisan-brown">
                                     {{ order.customer_name }} · {{ orderTypeLabels[order.type] }} · {{ formatTime(order.delivery_time) }}
                                 </p>
                             </div>
@@ -310,7 +310,7 @@ const viewLink = (view: CalendarView): string => `/calendar?view=${view}&date=${
                             >
                                 {{ order.order_number }}
                             </Link>
-                            <p class="mt-1 break-words text-sm text-artisan-brown">
+                            <p class="mt-1 wrap-break-word text-sm text-artisan-brown">
                                 {{ order.customer_name }} · {{ orderTypeLabels[order.type] }} · {{ formatTime(order.delivery_time) }}
                             </p>
                         </div>
@@ -350,7 +350,7 @@ const viewLink = (view: CalendarView): string => `/calendar?view=${view}&date=${
                                     >
                                         {{ order.order_number }}
                                     </Link>
-                                    <p class="mt-1 break-words text-sm text-artisan-brown">
+                                    <p class="mt-1 wrap-break-word text-sm text-artisan-brown">
                                         {{ order.customer_name }} · {{ orderTypeLabels[order.type] }} · {{ formatTime(order.delivery_time) }}
                                     </p>
                                 </div>

@@ -395,7 +395,7 @@ const downloadExport = (format: ExportFormat): void => {
                                 <td class="px-4 py-4 text-right">
                                     <Link
                                         :href="`/orders/${ord.id}`"
-                                        class="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-artisan-border text-artisan-brown hover:bg-artisan-cream font-semibold text-xs"
+                                        class="min-h-10 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-artisan-border text-artisan-brown hover:bg-artisan-cream font-semibold text-xs"
                                     >
                                         <Eye class="w-3.5 h-3.5" aria-hidden="true" />
                                         <span>Detail</span>

@@ -183,7 +183,7 @@ const formatDate = (date: string | null): string => {
                                 >
                                     {{ reminder.order_number }}
                                 </Link>
-                                <p class="mt-1 break-words text-sm text-artisan-brown">
+                                <p class="mt-1 wrap-break-word text-sm text-artisan-brown">
                                     {{ reminder.customer_name }} · {{ formatDate(reminder.delivery_date) }}
                                 </p>
                             </div>

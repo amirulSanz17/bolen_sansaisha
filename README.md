@@ -26,7 +26,7 @@ Proyek ini tidak mencakup modul HPP, stok, pengeluaran, notifikasi operasional, 
 | Frontend | Vue 3, TypeScript, Inertia.js 3 |
 | Styling dan bundling | Tailwind CSS 4, Vite 8 |
 | Ekspor laporan | Laravel Excel 4, Laravel DomPDF 3 |
-| Database | SQLite (konfigurasi awal) atau MySQL |
+| Database | MySQL |
 
 ## Persyaratan
 
@@ -34,9 +34,9 @@ Proyek ini tidak mencakup modul HPP, stok, pengeluaran, notifikasi operasional, 
 - Ekstensi PHP GD untuk instalasi pustaka ekspor Excel
 - Composer
 - Node.js dan npm
-- SQLite atau MySQL
+- MySQL
 
-Contoh perintah menggunakan Windows PowerShell. Pastikan ekstensi GD aktif pada PHP CLI dan web server sebelum memasang dependensi. Gunakan `php --ini` untuk menemukan `php.ini` yang aktif; bila GD belum aktif, tambahkan atau aktifkan `extension=gd`, lalu mulai ulang Laragon dan terminal. Pastikan konfigurasi database di `.env` sesuai dengan lingkungan lokal.
+Contoh perintah menggunakan Windows PowerShell. Pastikan ekstensi GD aktif pada PHP CLI dan web server sebelum memasang dependensi. Gunakan `php --ini` untuk menemukan `php.ini` yang aktif; bila GD belum aktif, tambahkan atau aktifkan `extension=gd`, lalu mulai ulang Laragon dan terminal. Pastikan layanan MySQL berjalan dan kredensial di `.env` sesuai dengan lingkungan lokal.
 
 ## Menjalankan Secara Lokal
 
@@ -49,17 +49,26 @@ Contoh perintah menggunakan Windows PowerShell. Pastikan ekstensi GD aktif pada 
    npm install
    ```
 
-2. Konfigurasi database:
+2. Siapkan database MySQL dan konfigurasikan `.env`:
 
-   `.env.example` menggunakan SQLite. Buat file database bila belum ada:
+   Buat database kosong, misalnya:
 
-   ```powershell
-   if (-not (Test-Path database\database.sqlite)) {
-       New-Item -ItemType File -Path database\database.sqlite | Out-Null
-   }
+   ```sql
+   CREATE DATABASE bolen_sansaisha
+       CHARACTER SET utf8mb4
+       COLLATE utf8mb4_unicode_ci;
    ```
 
-   Jika memakai MySQL, buat database kosong lalu sesuaikan nilai `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, dan `DB_PASSWORD` di `.env`.
+   Lalu atur nilai berikut di `.env`. Sesuaikan username dan password dengan konfigurasi MySQL lokal:
+
+   ```dotenv
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=bolen_sansaisha
+   DB_USERNAME=root
+   DB_PASSWORD=
+   ```
 
 3. Jalankan migrasi dan seeder:
 
